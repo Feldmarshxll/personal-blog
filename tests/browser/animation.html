@@ -33,6 +33,8 @@
       if (button.getAttribute('aria-pressed') === 'true') button.click();
       await wait(1200);
       check(!document.hidden, 'Вкладка активна во время проверки');
+      // Chromium can round channels differently on the first readback of an unchanged frame.
+      pixels();
       const moving = pixels();
       button.click();
       const paused = pixels();

@@ -9,6 +9,12 @@ categories:
     title: Мелочь
   - id: humor
     title: Юмор
+  - id: clothing
+    title: Одежда
+  - id: cars
+    title: Автомобили
+  - id: hobbies
+    title: Увлечения
 items:
   - id: portable-game-console
     title: Портативная игровая консоль
@@ -185,6 +191,101 @@ items:
         url: https://market.yandex.ru/cc/7TEKpU
     price: 200
     currency: RUB
+    status: wanted
+  - id: passport-cover
+    title: Обложка на паспорт с принтом
+    description: ну это просто прикольно
+    category: small-things
+    kind: product
+    links:
+      - label: Ozon
+        url: https://ozon.ru/t/loWs025
+    status: wanted
+  - id: keyboard-keychain
+    title: Брелок-антистресс с клавишами и подсветкой
+    description: в рассрочку на 20 лет
+    category: small-things
+    kind: product
+    links:
+      - label: Ozon
+        url: https://ozon.ru/t/5qLP12B
+    status: wanted
+  - id: baseball-cap
+    title: Бейсболка
+    description: я балбесик бебебе
+    category: clothing
+    kind: product
+    links:
+      - label: Ozon
+        url: https://ozon.ru/t/d1iBYx7
+    status: wanted
+  - id: airsoft
+    title: Страйкбольный привод
+    description: заранее к контракту готов
+    category: hobbies
+    kind: product
+    links: []
+    status: wanted
+  - id: laser-pointer
+    title: Лазерная указка
+    description: зачем использовать спички
+    category: hobbies
+    kind: product
+    links: []
+    status: wanted
+  - id: car-sticker
+    title: Автомобильная наклейка
+    description: на будущее
+    category: cars
+    kind: product
+    links:
+      - label: Ozon
+        url: https://ozon.ru/t/azUC3kh
+    status: wanted
+  - id: asus-radeon-rx-9070-gre
+    title: Видеокарта ASUS Radeon RX 9070 GRE
+    description: надо бы обновить
+    category: tech
+    kind: product
+    links:
+      - label: Ozon
+        url: https://ozon.ru/t/QGfx20s
+    status: wanted
+  - id: indiwd-severny-kray
+    title: Футболка «Северный край»
+    description: ну это надо
+    category: clothing
+    kind: product
+    links:
+      - label: Indiwd
+        url: https://indiwd.com/men/men-t-shirts/tshirtm624?page=4
+    status: wanted
+  - id: indiwd-kosmonavtika
+    title: Футболка «Космонавтика»
+    description: без вопросов должно быть
+    category: clothing
+    kind: product
+    links:
+      - label: Indiwd
+        url: https://indiwd.com/men/men-t-shirts/tshirtm645?page=7
+    status: wanted
+  - id: lada-granta-sport
+    title: LADA Granta Sport
+    description: только чёрную гранту спорт
+    category: cars
+    kind: product
+    links:
+      - label: LADA
+        url: https://www.lada.ru
+    status: wanted
+  - id: uaz-patriot
+    title: УАЗ Патриот
+    description: ну на повседнев Патрик
+    category: cars
+    kind: product
+    links:
+      - label: УАЗ
+        url: https://www.uaz.ru
     status: wanted
 footer_links:
   - label: Лучший сайт с подарками - Вот он

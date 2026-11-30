@@ -83,33 +83,28 @@ def _write_catalog(output, site, articles, projects, wishlists, series, base, re
     _page(output, 'index.md', site['name'], '', template='home.html', site=site,
           latest_articles=[summary(a) for a in articles[:3]], featured_projects=featured[:3],
           description=site['tagline'])
-    overview = [dict(title=title, description=description, url=base + url, label=number) for number, title, description, url in (
-        ('01 / Тексты', 'Статьи', 'Разработка, Data Science и исследования. Идеи, эксперименты и выводы.', 'blog/articles/'),
-        ('02 / Последовательно', 'Серии', 'Связанные публикации, которые удобно читать по порядку.', 'blog/series/'),
-        ('03 / Практика', 'Проекты', 'От постановки задачи до результата: работа, решения и ограничения.', 'blog/projects/'),
-        ('04 / О нас', 'Резюме', 'Опыт, навыки, образование и контакты.', 'blog/resume/'))]
+    overview = [dict(title=title, url=base + path) for title, path in (
+        ('Статьи', 'blog/articles/'), ('Серии', 'blog/series/'),
+        ('Проекты', 'blog/projects/'), ('Резюме', 'blog/resume/'))]
     _page(output, 'blog/index.md', 'Блог и портфолио',
-          intro('Публичное', 'Блог и портфолио', 'Место для мыслей, исследований и законченных работ.') + cards(overview, ''))
+          intro('Блог и портфолио') + cards(overview, ''))
     _page(output, 'blog/articles/index.md', 'Статьи',
-          intro('Блог и портфолио / 01', 'Статьи', 'Наблюдения, эксперименты и подробные разборы.')
-          + taxonomy_links(categories) + cards(articles, 'Первые статьи появятся здесь.'))
+          intro('Статьи') + taxonomy_links(categories) + cards(articles, 'Опубликованных статей пока нет.'))
     for category in categories:
         related = [a for a in articles if a['category'] == category['id']]
         _page(output, f'blog/categories/{category["id"]}.md', category['title'],
-              intro('Рубрика', category['title'], 'Статьи по теме.') + cards(related, 'В этой рубрике пока нет статей.'))
-    _page(output, 'blog/tags/index.md', 'Теги', intro('Блог и портфолио', 'Теги', 'Публикации по ключевым темам.')
-          + (taxonomy_links(tags) if tags else empty('Теги появятся вместе с первыми статьями.')))
+              intro(category['title']) + cards(related, 'В этой рубрике пока нет статей.'))
+    _page(output, 'blog/tags/index.md', 'Теги', intro('Теги')
+          + (taxonomy_links(tags) if tags else empty('Тегов пока нет.')))
     for tag in tags:
         _page(output, f'blog/tags/{tag["id"]}.md', tag['title'],
-              intro('Тег', tag['title'], 'Все публикации с этой меткой.') + cards(tag['articles'], ''))
+              intro(tag['title']) + cards(tag['articles'], ''))
     public_groups = [g for g in groups if g['articles']]
     _page(output, 'blog/series/index.md', 'Серии',
-          intro('Блог и портфолио / 02', 'Серии', 'Одна тема. Несколько шагов. Последовательное чтение.')
-          + cards(public_groups, 'Здесь будут собраны серии публикаций.'))
+          intro('Серии') + cards(public_groups, 'Опубликованных серий пока нет.'))
     for group in public_groups:
         _page(output, f'blog/series/{group["id"]}.md', group['title'],
-              intro('Серия', group['title'], group['description']) + '<div class="series-list">\n'
-              + cards(group['articles'], '') + '\n</div>')
+              intro(group['title'], group['description']) + cards(group['articles'], ''))
     for article in articles:
         metadata = dict(date_label=article['date_label'], category=article['category_info'],
                         tags=article['tag_info'], authors=article['authors'], series=article.get('series_info'))
@@ -117,10 +112,9 @@ def _write_catalog(output, site, articles, projects, wishlists, series, base, re
               template='article.html', article=metadata, description=article['description'],
               draft=article['draft'], source=article['source'])
     _page(output, 'blog/projects/index.md', 'Проекты',
-          intro('Блог и портфолио / 03', 'Проекты', 'Задачи, решения и результаты — с деталями, которые имеют значение.')
-          + cards(projects, 'Кейсы проектов скоро появятся здесь.'))
+          intro('Проекты') + cards(projects, 'Опубликованных проектов пока нет.'))
     for project in projects:
-        body = intro('Проект', project['title'], project['summary'])
+        body = intro(project['title'], project['summary'])
         body += '<p class="card-meta">' + h(project['status']) + '</p>\n\n'
         body += '<div class="tag-list">' + ' '.join(f'<span class="tag">{h(t)}</span>' for t in project['technologies']) + '</div>\n\n'
         body += '<div class="wish-links">' + ' '.join(anchor(l['label'], l['url']) for l in project['links']) + '</div>\n\n'
@@ -128,20 +122,19 @@ def _write_catalog(output, site, articles, projects, wishlists, series, base, re
         _page(output, f'blog/projects/{project["slug"]}.md', project['title'], body,
               description=project['summary'], source=project['source'])
     meta, body = resume
-    _page(output, 'blog/resume.md', meta.get('title', 'Резюме'),
-          intro('Блог и портфолио / 04', 'Резюме', 'Опыт, навыки и то, над чем мы работаем.') + body,
-          description=meta.get('description', ''), page_class='resume-page')
-    personal_cards = [dict(title=w['title'], description=w['description'],
-                           url=f'{base}personal/wishlists/{w["id"]}/', label=f'{len(w["items"])} желаний и целей') for w in wishlists]
+    resume_title = meta.get('title', 'Резюме')
+    _page(output, 'blog/resume.md', resume_title, intro(resume_title) + body,
+          description=meta.get('description', ''))
+    personal_cards = [dict(title=w['title'], url=f'{base}personal/wishlists/{w["id"]}/',
+                           label=f'Позиций в списке: {len(w["items"])}') for w in wishlists]
     _page(output, 'personal/index.md', 'Личное',
-          intro('Немного личного', 'За пределами работы.', 'Вещи, маленькие радости и большие планы.')
-          + cards(personal_cards, 'Личные списки пока не добавлены.'))
+          intro('Вишлисты') + cards(personal_cards, 'Вишлистов пока нет.'))
     for wishlist in wishlists:
         target = f'{base}personal/wishlists/{wishlist["id"]}/'
         _page(output, f'personal/wishlists/{wishlist["id"]}.md', wishlist['title'], wishlist_html(wishlist, base))
         if wishlist.get('legacy_path'):
             _page(output, wishlist['legacy_path'] + '.md', wishlist['title'],
-                  intro('Новый адрес', wishlist['title'], 'Этот список теперь находится в разделе «Личное».')
+                  intro(wishlist['title'], 'Этот список теперь находится в разделе «Личное».')
                   + anchor('Открыть вишлист', target), template='redirect.html', redirect_url=target,
                   search={'exclude': True}, source=wishlist['source'])
 
