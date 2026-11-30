@@ -71,6 +71,5 @@
     });
     update();
     toolbar.hidden = false;
-    root.classList.add('filters-ready');
   });
 })();

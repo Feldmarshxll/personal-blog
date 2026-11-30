@@ -49,14 +49,36 @@ def populate_preview(root):
 
 
 class RealBuildTests(unittest.TestCase):
-    def test_templates_routes_metadata_and_publication_boundary(self):
+    def setUp(self):
         fixture = test_generate.GenerationTests('test_legacy_url_has_new_target')
         fixture.setUp()
         self.addCleanup(fixture.doCleanups)
-        root = fixture.root
+        self.fixture = fixture
+        self.root = fixture.root
         repository = Path(__file__).resolve().parents[1]
-        shutil.copytree(repository / 'theme', root / 'theme')
-        shutil.copyfile(repository / 'zensical.toml', root / 'zensical.toml')
+        shutil.copytree(repository / 'theme', self.root / 'theme')
+        shutil.copyfile(repository / 'zensical.toml', self.root / 'zensical.toml')
+
+    def test_home_collections_appear_independently(self):
+        projects = self.root / 'content/projects'
+        projects.mkdir()
+        for published, featured in ((False, False), (True, False), (False, True)):
+            with self.subTest(published=published, featured=featured):
+                self.fixture.write_article('note', date=date(2020, 1, 1), draft=not published)
+                project = dict(title='Проект', slug='case', summary='Описание', status='Готов',
+                               featured=featured)
+                (projects / 'case.md').write_text(
+                    '---\n' + yaml.safe_dump(project, allow_unicode=True) + '---\n\nТекст.\n',
+                    encoding='utf-8')
+                build(self.root)
+                home = unescape((self.root / '.build/site/index.html').read_text(encoding='utf-8'))
+                self.assertEqual('Последние статьи' in home, published)
+                self.assertEqual('Избранные проекты' in home, featured)
+                self.assertEqual(home.count('href="/personal-blog/blog/articles/note/"'), int(published))
+                self.assertEqual(home.count('href="/personal-blog/blog/projects/case/"'), int(featured))
+
+    def test_templates_routes_metadata_and_publication_boundary(self):
+        root = self.root
         populate_preview(root)
 
         build(root)
