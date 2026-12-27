@@ -20,7 +20,7 @@ class GenerationTests(ContentFixture, unittest.TestCase):
             '[project.extra]\nbase_path = "/personal-blog/"\n', encoding='utf-8')
         (self.root / 'content/pages').mkdir()
         (self.root / 'content/pages/resume.md').write_text(
-            '---\ntitle: Резюме\n---\n\n## Опыт\n\nПозже.\n', encoding='utf-8')
+            '---\ntitle: Резюме\ndraft: false\n---\n\n## Опыт\n\nПозже.\n', encoding='utf-8')
         self.wishlist['legacy_path'] = 'Старый wishlist'
         self.write_list()
 
@@ -95,6 +95,15 @@ class GenerationTests(ContentFixture, unittest.TestCase):
     def test_legacy_url_has_new_target(self):
         self.build_content()
         self.assertIn('/personal-blog/personal/wishlists/mine/', self.page('Старый wishlist.md'))
+
+    def test_resume_needs_an_explicit_publication_flag(self):
+        path = self.root / 'content/pages/resume.md'
+        path.write_text('---\ntitle: Резюме\n---\n\nТолько предпросмотр.', encoding='utf-8')
+        self.build_content()
+        self.assertFalse((self.root / '.build/docs/blog/resume.md').exists())
+        self.assertNotIn('blog/resume/', self.page('index.md'))
+        generate(self.root, preview=True)
+        self.assertIn('Только предпросмотр', self.page('blog/resume.md'))
 
     def test_removed_article_disappears_on_rebuild(self):
         self.write_article('one')

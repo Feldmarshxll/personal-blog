@@ -157,7 +157,7 @@ def generate(root, preview=False, today=None):
     projects, series = load_projects(root, preview), load_series(root)
     resume_path = root / 'content/pages/resume.md'
     resume = read_markdown(resume_path)
-    if boolean(resume[0].get('draft', False), resume_path, 'draft') and not preview:
+    if boolean(resume[0].get('draft', True), resume_path, 'draft') and not preview:
         resume = None
     pages = {}
     _write_catalog(pages, site, articles, projects, wishlists, series, base, resume)
