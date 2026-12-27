@@ -70,6 +70,28 @@ class GenerationTests(ContentFixture, unittest.TestCase):
                     self.assertIn('Магазин', card)
                     self.assertIn('Другой', card)
 
+    def test_filters_adapt_to_available_choices_and_missing_prices(self):
+        def render():
+            self.write_list()
+            self.build_content()
+            return self.page('personal/wishlists/mine.md')
+
+        page = render()
+        self.assertIn('data-wishlist-toolbar hidden', page)
+        self.assertIn('type="search"', page)
+        self.assertIn('data-filter-budget', page)
+        self.assertNotIn('data-filter-status', page)
+        self.assertNotIn('data-filter-currency', page)
+        self.assertNotIn('без цены', page)
+        second = dict(self.wishlist['items'][0], id='second', status='received', currency='USD')
+        self.wishlist['items'].append(second)
+        page = render()
+        self.assertIn('data-filter-status', page)
+        self.assertIn('data-filter-currency', page)
+        for item in self.wishlist['items']:
+            del item['price'], item['currency']
+        self.assertNotIn('data-filter-budget', render())
+
     def test_legacy_url_has_new_target(self):
         self.build_content()
         self.assertIn('/personal-blog/personal/wishlists/mine/', self.page('Старый wishlist.md'))

@@ -12,7 +12,7 @@ import yaml
 
 from .catalog import decorate, summary
 from .content import load_articles, load_projects, load_series, load_site, load_wishlists, read_markdown
-from .markup import anchor, cards, h, intro, taxonomy_links, wishlist_html
+from .markup import anchor, cards, count_label, h, intro, taxonomy_links, wishlist_html
 from .validation import boolean, fail, inside
 
 
@@ -77,18 +77,6 @@ def _runtime_config(root, project, site):
     return yaml.safe_dump(config, allow_unicode=True, sort_keys=False)
 
 
-def _count_label(count):
-    if 11 <= count % 100 <= 14:
-        noun = 'желаний'
-    elif count % 10 == 1:
-        noun = 'желание'
-    elif 2 <= count % 10 <= 4:
-        noun = 'желания'
-    else:
-        noun = 'желаний'
-    return f'{count} {noun}'
-
-
 def _write_catalog(output, site, articles, projects, wishlists, series, base, resume):
     categories, groups, tags = decorate(articles, projects, site['categories'], series, base)
     featured = [summary(p) for p in projects if p['featured']]
@@ -98,7 +86,7 @@ def _write_catalog(output, site, articles, projects, wishlists, series, base, re
                 ('Проекты', 'projects', projects), ('Резюме', 'resume', resume)]
     site['sections'] = [dict(title=name, url=f'{base}blog/{slug}/')
                         for name, slug, visible in sections if visible]
-    site['wishlists'] = [dict(id=w['id'], title=w['title'], count=_count_label(len(w['items'])),
+    site['wishlists'] = [dict(id=w['id'], title=w['title'], count=count_label(len(w['items'])),
                               url=f'{base}personal/wishlists/{w["id"]}/') for w in wishlists]
 
     for path in ('index.md', 'personal/index.md'):

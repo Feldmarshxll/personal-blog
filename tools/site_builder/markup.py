@@ -93,26 +93,68 @@ def _wish_card(item, category, base_path):
             '<span class="copy-feedback" role="status"></span>\n</article>')
 
 
+def count_label(count):
+    if 11 <= count % 100 <= 14:
+        noun = 'желаний'
+    elif count % 10 == 1:
+        noun = 'желание'
+    elif 2 <= count % 10 <= 4:
+        noun = 'желания'
+    else:
+        noun = 'желаний'
+    return f'{count} {noun}'
+
+
+def _filters(items, categories):
+    def select(label, field, placeholder, options):
+        choices = ''.join(f'<option value="{h(key)}">{h(name)}</option>' for key, name in options.items())
+        return (f'<label>{label}<select data-filter-{field}><option value="">{placeholder}</option>'
+                f'{choices}</select></label>')
+
+    parts = ['<form class="wishlist-toolbar" role="search" data-wishlist-toolbar hidden>',
+             '<label class="wish-search"><span class="sr-only">Поиск по названию и комментарию</span>'
+             '<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" '
+             'stroke-width="1.8" stroke-linecap="round" aria-hidden="true">'
+             '<circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/></svg>'
+             '<input type="search" placeholder="Поиск по списку" data-filter-search></label>',
+             '<details open><summary>Фильтры</summary>',
+             select('Категория', 'category', 'Все категории', categories)]
+    if len({item['status'] for item in items}) > 1:
+        parts.append(select('Статус', 'status', 'Любой', {'wanted': 'Хочу', 'received': 'Подарено'}))
+    symbols = {'RUB': '₽', 'USD': '$'}
+    currencies = sorted({item['currency'] for item in items if 'price' in item})
+    if currencies:
+        if len(currencies) > 1:
+            parts.append(select('Валюта', 'currency', 'Все валюты',
+                                {c: f'{c} · {symbols[c]}' for c in currencies}))
+        unit = f', {symbols[currencies[0]]}' if len(currencies) == 1 else ''
+        note = any('price' not in item for item in items)
+        hint = ' aria-describedby="budget-note"' if note else ''
+        parts.append(f'<label>Бюджет до{unit}<input data-filter-budget type="number" min="0" step="any" '
+                     f'inputmode="decimal" placeholder="Любая сумма"{hint}></label>')
+        if note:
+            parts.append('<p id="budget-note">Желания без цены останутся в списке.</p>')
+    parts.append('</details><button type="button" data-filter-reset>Сбросить</button></form>')
+    return '\n'.join(parts)
+
+
 def wishlist_html(data, base_path):
+    items = data['items']
     categories = {c['id']: c['title'] for c in data['categories']}
-    options = ''.join(f'<option value="{h(c["id"])}">{h(c["title"])}</option>' for c in data['categories'])
-    currencies = sorted({i['currency'] for i in data['items'] if 'currency' in i})
-    currency_options = ''.join(f'<option value="{c}">{c}</option>' for c in currencies)
-    result = [intro(data['title'], data['description']),
-              '<section class="wishlist" data-wishlist>',
-              '<div class="wishlist-toolbar" data-wishlist-toolbar hidden>',
-              f'<label>Категория<select data-filter-category><option value="">Все категории</option>{options}</select></label>',
-              '<label>Статус<select data-filter-status><option value="">Все</option><option value="wanted">Хочу</option><option value="received">Подарено</option></select></label>',
-              f'<label>Валюта<select data-filter-currency><option value="">Все валюты</option>{currency_options}</select></label>',
-              '<label>Бюджет до<input data-filter-budget type="number" min="0" step="any" inputmode="decimal" placeholder="Любой" aria-describedby="budget-note"></label>',
-              '<button type="button" data-filter-reset>Сбросить</button>',
-              '<p id="budget-note" class="filter-note">Для фильтра по бюджету выберите валюту. Позиции без цены остаются в списке.</p>',
-              '</div>',
-              f'<p class="wishlist-count" data-filter-count aria-live="polite">Всего: {len(data["items"])}</p>',
-              '<div class="card-grid wishlist-grid">']
-    for item in data['items']:
+    result = ['<section class="wishlist" data-wishlist>',
+              '<header class="wishlist-heading">',
+              f'<h1>{h(data["title"])}</h1>',
+              f'<p class="wishlist-count" data-filter-count role="status">{count_label(len(items))}</p>',
+              '</header>']
+    if data['description']:
+        result.append(f'<p class="wishlist-intro">{h(data["description"])}</p>')
+    result.extend([_filters(items, categories), '<div class="wishlist-grid">'])
+    for item in items:
         result.append(_wish_card(item, categories[item['category']], base_path))
-    result.extend(['</div>', '<div class="empty-state" data-filter-empty hidden><p>По этим условиям ничего не найдено.</p></div>', '</section>'])
+    result.extend(['</div>', '<div class="empty-state" data-filter-empty hidden>'
+                   '<h2>Ничего не нашлось</h2><p>Попробуйте другой запрос или сбросьте фильтры.</p>'
+                   '<button type="button" data-clear>Показать все желания</button></div>', '</section>'])
     if data['footer_links']:
-        result.append('<footer class="wishlist-footer">' + ' '.join(anchor(link['label'], link['url']) for link in data['footer_links']) + '</footer>')
+        links = ' '.join(anchor(link['label'], link['url']) for link in data['footer_links'])
+        result.append(f'<footer class="wishlist-footer">{links}</footer>')
     return '\n'.join(result)
