@@ -1,0 +1,283 @@
+"""Exercise the monitor offline. No shop or Telegram credentials are needed."""
+
+from contextlib import chdir, redirect_stderr, redirect_stdout
+from io import BytesIO, StringIO
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+import unittest
+from unittest.mock import patch
+from urllib.error import HTTPError, URLError
+from urllib.response import addinfourl
+
+import yaml
+
+from tools import check_wishlist_links as monitor
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def run_command(*args):
+    log = StringIO()
+    with redirect_stdout(log), redirect_stderr(log):
+        code = monitor.main(list(args))
+    return code, log.getvalue()
+
+
+SHOP = 'https://store.invalid/one'
+OTHER = 'https://store.invalid/two'
+
+
+def reply(code=200, data='Product', url=SHOP, location=None):
+    fp = BytesIO(data.encode())
+    if code >= 400:
+        return HTTPError(url, code, 'private response', {}, fp)
+    response = addinfourl(fp, {'location': location} if location else {}, url, code)
+    response.msg = 'private response'
+    return response
+
+
+class CheckTests(unittest.TestCase):
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.enterContext(chdir(folder.name))
+        Path('content/wishlists').mkdir(parents=True)
+        Path('zensical.toml').write_text(
+            '[project]\nsite_url = "https://site.invalid/base/"\n', encoding='utf-8')
+        self.wishlist('his', 'supme', 'cube', 'Кубик', [('Синий', SHOP)])
+        self.wishlist('mine', 'Feldmarshxll', 'book', 'Книга <A>',
+                      [('Том & 1', SHOP), ('Том 2', OTHER)])
+        self.path = Path('summary.html')
+        self.enterContext(patch('socket.create_connection', side_effect=AssertionError))
+        self.fetch = self.enterContext(patch('urllib.request.HTTPSHandler.https_open'))
+        for target in ('HTTPHandler.http_open', 'FTPHandler.ftp_open'):
+            self.enterContext(patch('urllib.request.' + target, side_effect=AssertionError))
+        self.sleep = self.enterContext(patch('time.sleep'))
+
+    def wishlist(self, slug, owner, key, title, variants):
+        data = {
+            'id': slug, 'title': owner, 'categories': [{'id': 'cat', 'title': 'Тест'}],
+            'items': [{
+                'id': key, 'title': title, 'kind': 'product', 'status': 'wanted',
+                'category': 'cat',
+                'links': [{'label': label, 'url': url} for label, url in variants],
+            }],
+            'footer_links': [{'label': 'Вниз', 'url': 'https://footer.invalid'}],
+        }
+        Path(f'content/wishlists/{slug}.yml').write_text(yaml.safe_dump(data), encoding='utf-8')
+
+    def check(self, *replies, expected=0):
+        self.fetch.side_effect = replies
+        code, log = run_command('check', str(self.path))
+        self.assertEqual(code, expected, log)
+        self.assertNotRegex(log, r'https?://|\.invalid|private response')
+        return log, self.path.read_text(encoding='utf-8')
+
+    def test_checks_product_urls_once_and_flags_shared_addresses_even_when_available(self):
+        log, summary = self.check(reply(), reply(url=OTHER))
+        self.assertEqual([call.args[0].full_url for call in self.fetch.call_args_list], [SHOP, OTHER])
+        self.sleep.assert_not_called()
+        self.assertIn('his/#cube', log)
+        self.assertIn('mine/#book', log)
+        self.assertIn('свер', log.lower())
+        self.assertNotIn('Кубик', log)
+        self.assertEqual(summary, '')
+
+    def test_redirect_to_store_with_www_is_followed(self):
+        destination = 'https://www.store.invalid/item'
+        _, summary = self.check(reply(302, location=destination), reply(url=destination),
+                                reply(url=OTHER))
+        self.assertEqual([call.args[0].full_url for call in self.fetch.call_args_list],
+                         [SHOP, destination, OTHER])
+        self.assertEqual(summary, '')
+
+    def test_untrusted_redirects_remain_inconclusive(self):
+        for link in ('https://other.invalid/shop', 'https://store.invalid:8443/path',
+                     'https://user@store.invalid', 'http://store.invalid', 'ftp://store.invalid'):
+            with self.subTest(link=link):
+                self.fetch.reset_mock()
+                log, summary = self.check(reply(302, location=link), reply(url=OTHER))
+                self.assertEqual([call.args[0].full_url for call in self.fetch.call_args_list],
+                                 [SHOP, OTHER])
+                self.assertIn('Не удалось проверить', log)
+                self.assertIn('пере', log)
+                self.assertEqual(summary, '')
+
+    def test_no_product_links_is_a_quiet_run(self):
+        self.wishlist('his', 'supme', 'cube', 'Кубик', [])
+        self.wishlist('mine', 'Feldmarshxll', 'book', 'Книга', [])
+        self.path.write_text('old warning', encoding='utf-8')
+        _, summary = self.check()
+        self.assertEqual(summary, '')
+        self.fetch.assert_not_called()
+
+    def test_bad_input_produces_a_sanitized_failure_without_fetching_anything(self):
+        Path('content/wishlists/his.yml').write_text(f'items: [{SHOP}', encoding='utf-8')
+        log, summary = self.check(expected=1)
+        self.assertIn('вишлист', log.lower())
+        self.assertNotIn('store.invalid', summary)
+        self.assertIn('провер', summary)
+        self.fetch.assert_not_called()
+
+    def test_failed_rechecks_of_every_address_warn_about_the_run_only(self):
+        log, summary = self.check(reply(404), reply(503), reply(410, url=OTHER),
+                                  TimeoutError(OTHER), expected=1)
+        self.assertEqual(log.count('Не удалось проверить'), 2)
+        self.assertIn('503', log)
+        self.assertIn('тайм-аут', log.lower())
+        self.assertIn('ни одного', summary)
+        self.assertNotIn('href', summary)
+
+    def test_repeated_runs_do_not_share_alerts_or_require_historical_failures(self):
+        _, first = self.check(reply(), reply(410, url=OTHER), reply(410, url=OTHER))
+        _, second = self.check(reply(), reply(410, url=OTHER), reply(410, url=OTHER))
+        _, recovered = self.check(reply(), reply(url=OTHER))
+        self.assertIn('Том 2', first)
+        self.assertNotIn('Том &amp; 1', first)
+        self.assertEqual(first, second)
+        self.assertEqual(recovered, '')
+
+    def test_partial_captcha_or_block_is_report_only(self):
+        examples = [
+            ('CAPTCHA', SHOP, 'капч'),
+            ('Access Denied', SHOP, 'блокиров'),
+            ('<h1>Доступ временно ограничен</h1>', SHOP, 'блокиров'),
+            ('<title>Verify you are human</title>', SHOP, 'капч'),
+            ('<title>Ой!</title><form action="/checkcaptcha">', SHOP, 'капч'),
+            ('<title>Checking your browser...</title>', SHOP, 'блокиров'),
+            ('<title>Подтвердите, что вы не робот</title>', SHOP, 'капч'),
+            ('<title>Just a moment...</title>', SHOP, 'блокиров'),
+            ('', 'https://store.invalid/showcaptcha?next=one', 'капч'),
+        ]
+        for data, url, reason in examples:
+            with self.subTest(data=data, url=url):
+                log, summary = self.check(
+                    reply(data=data, url=url),
+                    reply(data='<title>Book</title><script src="/recaptcha.js">', url=OTHER))
+                self.assertEqual(log.count('Не удалось проверить'), 1)
+                self.assertIn(reason, log.lower())
+                self.assertNotIn('<title>', log)
+                self.assertEqual(summary, '')
+        self.sleep.assert_not_called()
+
+    def test_when_all_checks_are_blocked_the_run_fails_with_one_general_warning(self):
+        log, summary = self.check(reply(data='<title>CAPTCHA</title>'),
+                                  reply(data='<title>Access Denied</title>'), expected=1)
+        self.assertIn('капч', log.lower())
+        self.assertIn('блокиров', log.lower())
+        self.assertIn('ни одного', summary)
+        self.assertNotIn('Кубик', summary)
+        self.assertNotIn('Книга', summary)
+
+    def test_partial_outages_never_trigger_retries_or_notifications(self):
+        examples = [
+            (reply(403), 'блокиров'), (reply(429), '429'), (reply(503), '503'),
+            (reply(404, '<title>Captcha</title>'), 'капч'),
+            (reply(410, '<title>Доступ ограничен</title>'), 'блокиров'),
+            (URLError(TimeoutError(SHOP)), 'тайм-аут'), (TimeoutError(SHOP), 'тайм-аут'),
+            (URLError(SHOP), 'сети'),
+        ]
+        for error, reason in examples:
+            with self.subTest(reason=reason):
+                log, summary = self.check(error, reply(url=OTHER))
+                self.assertEqual(log.count('Не удалось проверить'), 1)
+                self.assertIn(reason, log.lower())
+                self.assertEqual(summary, '')
+        self.sleep.assert_not_called()
+
+    def test_recovered_or_inconclusive_recheck_stays_quiet(self):
+        for second in (reply(), reply(429), TimeoutError(SHOP), reply(data='<title>Captcha</title>')):
+            with self.subTest(second=second):
+                log, summary = self.check(reply(404), second, reply(url=OTHER))
+                self.assertIn('404', log)
+                self.assertEqual(summary, '')
+
+    def test_consecutive_missing_responses_include_all_affected_wishes_and_only_bad_variants(self):
+        for first in (404, 410):
+            for second in (404, 410):
+                with self.subTest(first=first, second=second):
+                    self.sleep.reset_mock()
+                    self.fetch.reset_mock()
+                    log, summary = self.check(reply(first), reply(second), reply(503, url=OTHER))
+                    self.assertEqual([call.args[0].full_url for call in self.fetch.call_args_list],
+                                     [SHOP, SHOP, OTHER])
+                    self.assertEqual(self.sleep.call_count, 1)
+                    self.assertGreater(self.sleep.call_args.args[0], 0)
+                    self.assertIn('503', log)
+                    for part in ('supme', 'Кубик', 'Синий', 'Feldmarshxll', 'Книга &lt;A&gt;',
+                                 'Том &amp; 1', str(first), str(second),
+                                 'https://site.invalid/base/personal/wishlists/his/#cube',
+                                 'https://site.invalid/base/personal/wishlists/mine/#book'):
+                        self.assertIn(part, summary)
+                    self.assertNotRegex(summary, r'Том 2|store\.invalid|503')
+
+
+class NotificationTests(unittest.TestCase):
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.path = Path(folder.name) / 'summary.html'
+        self.path.write_text('private summary', encoding='utf-8')
+        self.enterContext(patch.object(os, 'environ', {
+            'TELEGRAM_BOT_TOKEN': 'fake-token', 'TELEGRAM_CHAT_ID': 'fake-chat',
+        }))
+        self.connect = self.enterContext(patch('http.client.HTTPSConnection'))
+
+    def test_notification_without_secrets_is_skipped(self):
+        result = subprocess.run(
+            [sys.executable, '-m', 'tools.check_wishlist_links', 'notify', self.path],
+            cwd=ROOT, env={'PYTHONUTF8': '1'}, text=True, encoding='utf-8',
+            capture_output=True,
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn('отключ', result.stdout)
+        self.assertNotIn('private summary', result.stdout)
+
+    def test_empty_summary_and_incomplete_settings_make_no_request(self):
+        self.path.write_text('', encoding='utf-8')
+        self.assertEqual(run_command('notify', str(self.path))[0], 0)
+        self.path.write_text('private summary', encoding='utf-8')
+        for key in ('TELEGRAM_BOT_TOKEN', 'TELEGRAM_CHAT_ID'):
+            with self.subTest(key=key), patch.dict(os.environ, {key: ''}):
+                self.assertEqual(run_command('notify', str(self.path))[0], 0)
+        self.connect.assert_not_called()
+
+    def test_single_post_to_telegram_uses_request_body_for_message_and_chat(self):
+        connection = self.connect.return_value
+        response = connection.getresponse.return_value
+        response.status = 200
+        response.read.return_value = b'{"ok":true}'
+        code, log = run_command('notify', str(self.path))
+        self.assertEqual(code, 0)
+        self.assertEqual(self.connect.call_args.args[0], 'api.telegram.org')
+        self.assertEqual(connection.request.call_count, 1)
+        method, path, body = connection.request.call_args.args[:3]
+        self.assertEqual((method, path), ('POST', '/botfake-token/sendMessage'))
+        data = json.loads(body)
+        self.assertEqual(data['chat_id'], 'fake-chat')
+        self.assertEqual(data['text'], 'private summary')
+        self.assertEqual(data['parse_mode'], 'HTML')
+        self.assertNotRegex(log, r'fake-|telegram\.org|private summary')
+
+    def test_delivery_errors_fail_without_leaking_details_or_retrying(self):
+        response = self.connect.return_value.getresponse.return_value
+        for status, body in [(302, b'fake-token'), (400, b'fake-chat'),
+                             (200, b'{"ok":false}'), (200, b'bad payload'),
+                             (200, TimeoutError('fake-token, fake-chat'))]:
+            with self.subTest(status=status, body=body):
+                self.connect.reset_mock()
+                response.status = status
+                response.read.side_effect = [body]
+                code, log = run_command('notify', str(self.path))
+                self.assertEqual(code, 1)
+                self.assertIn('Telegram', log)
+                self.assertNotRegex(log, r'fake-|telegram\.org|payload|private summary')
+                self.assertEqual(self.connect.return_value.request.call_count, 1)
+
+
+if __name__ == '__main__':
+    unittest.main()
