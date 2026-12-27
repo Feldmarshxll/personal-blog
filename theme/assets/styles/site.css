@@ -147,9 +147,9 @@ main:focus { outline: none; }
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: url("../images/jupiter.webp") 135% 34% / 78% auto no-repeat;
+  background: url("../images/jupiter.webp") 168% 34% / 78% auto no-repeat;
   mix-blend-mode: screen;
-  mask-image: linear-gradient(to right, transparent 26%, black 57%);
+  mask-image: linear-gradient(to right, transparent 46%, black 64%);
 }
 .owner-mine { color: var(--ice); background: var(--cool-space); border-color: var(--cool-rim); }
 .owner-mine::before {
