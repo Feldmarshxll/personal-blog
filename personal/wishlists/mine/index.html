@@ -4,142 +4,208 @@
 
 
 
+
+
 <!doctype html>
 <html lang="ru">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#0b0c0e">
-  <title>Мой wishlist · Feldmarshxll &amp; SuperciliosMe</title>
-  <meta name="description" content="Записки, проекты и немного личного">
+  <meta name="theme-color" content="#07090d">
+  <title>supme · Вишлисты</title>
+  <meta name="description" content="Подарки для supme и Feldmarshxll">
   <link rel="icon" type="image/svg+xml" href="&#x2f;personal-blog&#x2f;assets/images/favicon.svg">
+  <link rel="preload" href="&#x2f;personal-blog&#x2f;assets/fonts/manrope-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="&#x2f;personal-blog&#x2f;assets/styles/site.css">
   
 </head>
 <body class="inner-page">
   <a class="skip-link" href="#main-content">Перейти к содержимому</a>
   <header class="site-header">
-    <a class="site-brand" href="&#x2f;personal-blog&#x2f;" aria-label="Feldmarshxll &amp; SuperciliosMe — главная">
-      <svg class="brand-mark" viewBox="0 0 40 40" fill="none" aria-hidden="true"><circle cx="20" cy="20" r="9" stroke="currentColor"/><ellipse cx="20" cy="20" rx="19" ry="6" transform="rotate(-28 20 20)" stroke="currentColor"/><circle cx="20" cy="20" r="3" fill="currentColor"/></svg>
-      <span>Feldmarshxll &amp; SuperciliosMe</span>
+    <a class="site-brand" href="&#x2f;personal-blog&#x2f;" aria-label="Вишлисты — главная">
+      <svg class="brand-mark" viewBox="0 0 48 40" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <circle cx="23" cy="21" r="13"/>
+        <ellipse cx="23" cy="21" rx="23" ry="5.6" transform="rotate(-27 23 21)"/>
+        <path d="M37 0q1 6 6 6-5 1-6 6-1-5-6-6 5 0 6-6" fill="currentColor" stroke="none"/>
+      </svg>
+      Вишлисты
     </a>
-    <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-navigation" hidden><span>Меню</span><span class="menu-lines" aria-hidden="true"></span></button>
-    <nav class="site-navigation" id="site-navigation" aria-label="Основная навигация">
-      <a href="&#x2f;personal-blog&#x2f;">Главная</a>
-      <a href="&#x2f;personal-blog&#x2f;blog/">Блог и портфолио</a>
-      <a href="&#x2f;personal-blog&#x2f;personal/" aria-current="true">Личное</a>
+    
+    <nav class="site-navigation" aria-label="Основная навигация">
+      
+        
+          <a href="&#x2f;personal-blog&#x2f;personal&#x2f;wishlists&#x2f;his&#x2f;">Feldmarshxll</a>
+        
+          <a href="&#x2f;personal-blog&#x2f;personal&#x2f;wishlists&#x2f;mine&#x2f;" aria-current="page">supme</a>
+        
+      
+      
     </nav>
+    
+    
   </header>
   
-  <main id="main-content" tabindex="-1"><div class="page-shell prose"><header class="page-intro"><h1>Мой wishlist</h1><p>Добро пожаловать в мой wishlist! Здесь я собрал вещи и цели, которые хочу достичь или приобрести.</p></header>
-
-<section class="wishlist" data-wishlist>
-<div class="wishlist-toolbar" data-wishlist-toolbar hidden>
+  <main id="main-content" tabindex="-1">
+    <div class="page-shell"><section class="wishlist" data-wishlist>
+<header class="wishlist-heading">
+<h1>supme</h1>
+<p class="wishlist-count" data-filter-count role="status">13 желаний</p>
+</header>
+<form class="wishlist-toolbar" role="search" data-wishlist-toolbar hidden>
+<label class="wish-search"><span class="sr-only">Поиск по названию и комментарию</span><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/></svg><input type="search" placeholder="Поиск по списку" data-filter-search></label>
+<details open><summary>Фильтры</summary>
 <label>Категория<select data-filter-category><option value="">Все категории</option><option value="tech">Техника</option><option value="clothing">Одежда</option><option value="textbooks">Учебники</option><option value="goals">Цели</option></select></label>
-<label>Статус<select data-filter-status><option value="">Все</option><option value="wanted">Хочу</option><option value="received">Подарено</option></select></label>
-<label>Валюта<select data-filter-currency><option value="">Все валюты</option><option value="RUB">RUB</option><option value="USD">USD</option></select></label>
-<label>Бюджет до<input data-filter-budget type="number" min="0" step="any" inputmode="decimal" placeholder="Любой" aria-describedby="budget-note"></label>
-<button type="button" data-filter-reset>Сбросить</button>
-<p id="budget-note" class="filter-note">Для фильтра по бюджету выберите валюту. Позиции без цены остаются в списке.</p>
-</div>
-<p class="wishlist-count" data-filter-count aria-live="polite">Всего: 13</p>
-<div class="card-grid wishlist-grid">
+<label>Валюта<select data-filter-currency><option value="">Все валюты</option><option value="RUB">RUB · ₽</option><option value="USD">USD · $</option></select></label>
+<label>Бюджет до<input data-filter-budget type="number" min="0" step="any" inputmode="decimal" placeholder="Любая сумма" aria-describedby="budget-note"></label>
+<p id="budget-note">Желания без цены останутся в списке.</p>
+</details><button type="button" data-filter-reset>Сбросить</button></form>
+<div class="wishlist-grid">
 <article class="wish-card" id="new-laptop" data-wish data-category="tech" data-status="wanted" data-currency="USD" data-price="1000">
-<h2><a class="" href="#new-laptop">Новый ноутбук</a></h2>
-<div class="card-meta"><span class="wish-category">Техника</span><span>Хочу</span></div>
+<a class="wish-open" href="https://market.yandex.ru/cc/RHNQwS1" target="_blank" rel="noopener noreferrer" aria-label="Новый ноутбук — открыть в новой вкладке"><img class="wish-image" src="/personal-blog/assets/wishes/new-laptop.webp" alt="" loading="lazy" width="480" height="360">
+<div class="wish-info">
+<p class="wish-category">Техника</p>
+<h2>Новый ноутбук</h2>
 <p class="wish-description">Для работы, учебы и хобби.</p>
 <p class="wish-price">≈ 1 000 $</p>
-<div class="wish-links"><a class="" href="https://market.yandex.ru/cc/RHNQwS1">Новый ноутбук</a></div>
+</div></a>
+<button type="button" class="wish-copy" data-copy hidden title="Скопировать ссылку" aria-label="Скопировать ссылку на желание «Новый ноутбук»"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7L12 5M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7L12 19"/></svg></button><span class="copy-feedback" role="status"></span>
 </article>
 <article class="wish-card" id="hyperx-headphones" data-wish data-category="tech" data-status="wanted" data-currency="RUB" data-price="8000">
-<h2><a class="" href="#hyperx-headphones">Наушники HyperX</a></h2>
-<div class="card-meta"><span class="wish-category">Техника</span><span>Хочу</span></div>
+<a class="wish-open" href="https://market.yandex.ru/cc/8NQy9J" target="_blank" rel="noopener noreferrer" aria-label="Наушники HyperX — открыть в новой вкладке"><img class="wish-image" src="/personal-blog/assets/wishes/hyperx-headphones.webp" alt="" loading="lazy" width="480" height="360">
+<div class="wish-info">
+<p class="wish-category">Техника</p>
+<h2>Наушники HyperX</h2>
 <p class="wish-description">Уже 2 раза дарил такие же - супер.</p>
 <p class="wish-price">≈ 8 000 ₽</p>
-<div class="wish-links"><a class="" href="https://market.yandex.ru/cc/8NQy9J">Наушники HyperX</a></div>
+</div></a>
+<button type="button" class="wish-copy" data-copy hidden title="Скопировать ссылку" aria-label="Скопировать ссылку на желание «Наушники HyperX»"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7L12 5M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7L12 19"/></svg></button><span class="copy-feedback" role="status"></span>
 </article>
 <article class="wish-card" id="bloom-century-hoodie" data-wish data-category="clothing" data-status="wanted" data-currency="RUB" data-price="3000">
-<h2><a class="" href="#bloom-century-hoodie">Худи Bloom Century</a></h2>
-<div class="card-meta"><span class="wish-category">Одежда</span><span>Хочу</span></div>
+<a class="wish-open" href="https://market.yandex.ru/cc/7TEUHM" target="_blank" rel="noopener noreferrer" aria-label="Худи Bloom Century — открыть в новой вкладке"><img class="wish-image" src="/personal-blog/assets/wishes/bloom-century-hoodie.webp" alt="" loading="lazy" width="480" height="360">
+<div class="wish-info">
+<p class="wish-category">Одежда</p>
+<h2>Худи Bloom Century</h2>
 <p class="wish-description">Поршик.</p>
 <p class="wish-price">≈ 3 000 ₽</p>
-<div class="wish-links"><a class="" href="https://market.yandex.ru/cc/7TEUHM">Худи Bloom Century</a></div>
+</div></a>
+<button type="button" class="wish-copy" data-copy hidden title="Скопировать ссылку" aria-label="Скопировать ссылку на желание «Худи Bloom Century»"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7L12 5M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7L12 19"/></svg></button><span class="copy-feedback" role="status"></span>
 </article>
 <article class="wish-card" id="indiwd-t-shirts" data-wish data-category="clothing" data-status="wanted" data-currency="RUB" data-price="5000">
-<h2><a class="" href="#indiwd-t-shirts">Футболки от Indiwd</a></h2>
-<div class="card-meta"><span class="wish-category">Одежда</span><span>Хочу</span></div>
+<img class="wish-image" src="/personal-blog/assets/wishes/indiwd-t-shirts.webp" alt="" loading="lazy" width="480" height="360">
+<div class="wish-info">
+<p class="wish-category">Одежда</p>
+<h2>Футболки от Indiwd</h2>
 <p class="wish-description">Давно слежу за этим брендом, отличная одежда.</p>
 <p class="wish-price">≈ 5 000 ₽</p>
-<div class="wish-links"><a class="" href="https://indiwd.com/men/men-t-shirts/tshirtm590">Арктика</a> <a class="" href="https://indiwd.com/men/men-t-shirts/tshirtm560">Буран</a> <a class="" href="https://indiwd.com/men/men-t-shirts/tshirtm509">Восток</a></div>
+<div class="wish-links"><a class="" href="https://indiwd.com/men/men-t-shirts/tshirtm590" target="_blank" rel="noopener noreferrer" aria-label="Арктика — открыть в новой вкладке">Арктика</a> <a class="" href="https://indiwd.com/men/men-t-shirts/tshirtm560" target="_blank" rel="noopener noreferrer" aria-label="Буран — открыть в новой вкладке">Буран</a> <a class="" href="https://indiwd.com/men/men-t-shirts/tshirtm509" target="_blank" rel="noopener noreferrer" aria-label="Восток — открыть в новой вкладке">Восток</a></div>
+</div>
+<button type="button" class="wish-copy" data-copy hidden title="Скопировать ссылку" aria-label="Скопировать ссылку на желание «Футболки от Indiwd»"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7L12 5M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7L12 19"/></svg></button><span class="copy-feedback" role="status"></span>
 </article>
 <article class="wish-card" id="competitive-data-science" data-wish data-category="textbooks" data-status="wanted" data-currency="RUB" data-price="8500">
-<h2><a class="" href="#competitive-data-science">Соревновательный Data Science</a></h2>
-<div class="card-meta"><span class="wish-category">Учебники</span><span>Хочу</span></div>
+<a class="wish-open" href="https://stepik.org/course/108888/promo" target="_blank" rel="noopener noreferrer" aria-label="Соревновательный Data Science — открыть в новой вкладке"><img class="wish-image" src="/personal-blog/assets/wishes/competitive-data-science.webp" alt="" loading="lazy" width="480" height="360">
+<div class="wish-info">
+<p class="wish-category">Учебники</p>
+<h2>Соревновательный Data Science</h2>
 <p class="wish-description">Давно уже мечтаю попробовать себя в соревновательном Data Science.</p>
 <p class="wish-price">≈ 8 500 ₽</p>
-<div class="wish-links"><a class="" href="https://stepik.org/course/108888/promo">Соревновательный Data Science</a></div>
+</div></a>
+<button type="button" class="wish-copy" data-copy hidden title="Скопировать ссылку" aria-label="Скопировать ссылку на желание «Соревновательный Data Science»"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7L12 5M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7L12 19"/></svg></button><span class="copy-feedback" role="status"></span>
 </article>
 <article class="wish-card" id="art-of-computer-programming-volume-3" data-wish data-category="textbooks" data-status="wanted" data-currency="RUB" data-price="3000">
-<h2><a class="" href="#art-of-computer-programming-volume-3">Искусство программирования: 3 том</a></h2>
-<div class="card-meta"><span class="wish-category">Учебники</span><span>Хочу</span></div>
+<img class="wish-image" src="/personal-blog/assets/wishes/art-of-computer-programming-volume-3.webp" alt="" loading="lazy" width="480" height="360">
+<div class="wish-info">
+<p class="wish-category">Учебники</p>
+<h2>Искусство программирования: 3 том</h2>
 <p class="wish-description">Библия программирования, основа CS, и тд.</p>
 <p class="wish-price">≈ 3 000 ₽</p>
-<div class="wish-links"><a class="" href="https://www.avito.ru/moskva/knigi_i_zhurnaly/knut._iskusstvo_programmirovaniya._toma_1_2_3_4a_3603448616?slocation=653240">авито</a> <a class="" href="https://ozon.ru/t/kojrZ4D">озон</a></div>
+<div class="wish-links"><a class="" href="https://www.avito.ru/moskva/knigi_i_zhurnaly/knut._iskusstvo_programmirovaniya._toma_1_2_3_4a_3603448616?slocation=653240" target="_blank" rel="noopener noreferrer" aria-label="авито — открыть в новой вкладке">авито</a> <a class="" href="https://ozon.ru/t/kojrZ4D" target="_blank" rel="noopener noreferrer" aria-label="озон — открыть в новой вкладке">озон</a></div>
+</div>
+<button type="button" class="wish-copy" data-copy hidden title="Скопировать ссылку" aria-label="Скопировать ссылку на желание «Искусство программирования: 3 том»"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7L12 5M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7L12 19"/></svg></button><span class="copy-feedback" role="status"></span>
 </article>
 <article class="wish-card" id="art-of-computer-programming-volume-4a" data-wish data-category="textbooks" data-status="wanted" data-currency="RUB" data-price="3000">
-<h2><a class="" href="#art-of-computer-programming-volume-4a">Искусство программирования: 4А том</a></h2>
-<div class="card-meta"><span class="wish-category">Учебники</span><span>Хочу</span></div>
+<img class="wish-image" src="/personal-blog/assets/wishes/art-of-computer-programming-volume-4a.webp" alt="" loading="lazy" width="480" height="360">
+<div class="wish-info">
+<p class="wish-category">Учебники</p>
+<h2>Искусство программирования: 4А том</h2>
 <p class="wish-description">Библия программирования, основа CS, и тд.</p>
 <p class="wish-price">≈ 3 000 ₽</p>
-<div class="wish-links"><a class="" href="https://www.avito.ru/moskva/knigi_i_zhurnaly/knut._iskusstvo_programmirovaniya._toma_1_2_3_4a_3603448616?slocation=653240">авито</a> <a class="" href="https://ozon.ru/t/kojrZ4D">озон</a></div>
+<div class="wish-links"><a class="" href="https://www.avito.ru/moskva/knigi_i_zhurnaly/knut._iskusstvo_programmirovaniya._toma_1_2_3_4a_3603448616?slocation=653240" target="_blank" rel="noopener noreferrer" aria-label="авито — открыть в новой вкладке">авито</a> <a class="" href="https://ozon.ru/t/kojrZ4D" target="_blank" rel="noopener noreferrer" aria-label="озон — открыть в новой вкладке">озон</a></div>
+</div>
+<button type="button" class="wish-copy" data-copy hidden title="Скопировать ссылку" aria-label="Скопировать ссылку на желание «Искусство программирования: 4А том»"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7L12 5M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7L12 19"/></svg></button><span class="copy-feedback" role="status"></span>
 </article>
 <article class="wish-card" id="grokking-algorithms-second-edition" data-wish data-category="textbooks" data-status="wanted" data-currency="RUB" data-price="1000">
-<h2><a class="" href="#grokking-algorithms-second-edition">Грокаем алгоритмы 2-е изд.</a></h2>
-<div class="card-meta"><span class="wish-category">Учебники</span><span>Хочу</span></div>
+<a class="wish-open" href="https://ozon.ru/t/RpPm1D0" target="_blank" rel="noopener noreferrer" aria-label="Грокаем алгоритмы 2-е изд. — открыть в новой вкладке"><img class="wish-image" src="/personal-blog/assets/wishes/grokking-algorithms-second-edition.webp" alt="" loading="lazy" width="480" height="360">
+<div class="wish-info">
+<p class="wish-category">Учебники</p>
+<h2>Грокаем алгоритмы 2-е изд.</h2>
 <p class="wish-description">По сути, я эту книгу уже знаю, но в коллекцию пойдет.</p>
 <p class="wish-price">≈ 1 000 ₽</p>
-<div class="wish-links"><a class="" href="https://ozon.ru/t/RpPm1D0">Грокаем алгоритмы 2-е изд.</a></div>
+</div></a>
+<button type="button" class="wish-copy" data-copy hidden title="Скопировать ссылку" aria-label="Скопировать ссылку на желание «Грокаем алгоритмы 2-е изд.»"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7L12 5M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7L12 19"/></svg></button><span class="copy-feedback" role="status"></span>
 </article>
 <article class="wish-card" id="thinking-fast-and-slow" data-wish data-category="textbooks" data-status="wanted" data-currency="RUB" data-price="1000">
-<h2><a class="" href="#thinking-fast-and-slow">Думай медленно... решай быстро</a></h2>
-<div class="card-meta"><span class="wish-category">Учебники</span><span>Хочу</span></div>
+<img class="wish-image" src="/personal-blog/assets/wishes/thinking-fast-and-slow.webp" alt="" loading="lazy" width="480" height="360">
+<div class="wish-info">
+<p class="wish-category">Учебники</p>
+<h2>Думай медленно... решай быстро</h2>
 <p class="wish-description">Интересная книга про психологию от известного психолога.</p>
 <p class="wish-price">≈ 1 000 ₽</p>
-<div class="wish-links"><a class="" href="https://ozon.ru/t/Zx538ME">Печатная версия</a> <a class="" href="https://www.litres.ru/book/daniel-kaneman/dumay-medlenno-reshay-bystro-6444517/">pdf-ка</a></div>
+<div class="wish-links"><a class="" href="https://ozon.ru/t/Zx538ME" target="_blank" rel="noopener noreferrer" aria-label="Печатная версия — открыть в новой вкладке">Печатная версия</a> <a class="" href="https://www.litres.ru/book/daniel-kaneman/dumay-medlenno-reshay-bystro-6444517/" target="_blank" rel="noopener noreferrer" aria-label="pdf-ка — открыть в новой вкладке">pdf-ка</a></div>
+</div>
+<button type="button" class="wish-copy" data-copy hidden title="Скопировать ссылку" aria-label="Скопировать ссылку на желание «Думай медленно... решай быстро»"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7L12 5M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7L12 19"/></svg></button><span class="copy-feedback" role="status"></span>
 </article>
 <article class="wish-card" id="neural-network-work" data-wish data-category="goals" data-status="wanted" data-currency="" data-price="">
-<h2><a class="" href="#neural-network-work">Работа с нейронками</a></h2>
-<div class="card-meta"><span class="wish-category">Цели</span><span>Хочу</span></div>
+<img class="wish-image" src="/personal-blog/assets/wishes/neural-network-work.webp" alt="" loading="lazy" width="480" height="360">
+<div class="wish-info">
+<p class="wish-category">Цели</p>
+<h2>Работа с нейронками</h2>
 <p class="wish-description">Дообучить (RAG) нейронку на постах Медведева.</p>
 <p class="wish-price">Цель</p>
+</div>
+<button type="button" class="wish-copy" data-copy hidden title="Скопировать ссылку" aria-label="Скопировать ссылку на желание «Работа с нейронками»"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7L12 5M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7L12 19"/></svg></button><span class="copy-feedback" role="status"></span>
 </article>
 <article class="wish-card" id="dissertation" data-wish data-category="goals" data-status="wanted" data-currency="" data-price="">
-<h2><a class="" href="#dissertation">Диссертация</a></h2>
-<div class="card-meta"><span class="wish-category">Цели</span><span>Хочу</span></div>
+<img class="wish-image" src="/personal-blog/assets/wishes/dissertation.webp" alt="" loading="lazy" width="480" height="360">
+<div class="wish-info">
+<p class="wish-category">Цели</p>
+<h2>Диссертация</h2>
 <p class="wish-description">Создать первый рабочий прототип и поставить его на обучение.</p>
 <p class="wish-price">Цель</p>
+</div>
+<button type="button" class="wish-copy" data-copy hidden title="Скопировать ссылку" aria-label="Скопировать ссылку на желание «Диссертация»"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7L12 5M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7L12 19"/></svg></button><span class="copy-feedback" role="status"></span>
 </article>
 <article class="wish-card" id="apartment" data-wish data-category="goals" data-status="wanted" data-currency="" data-price="">
-<h2><a class="" href="#apartment">Квартира</a></h2>
-<div class="card-meta"><span class="wish-category">Цели</span><span>Хочу</span></div>
+<img class="wish-image" src="/personal-blog/assets/wishes/apartment.webp" alt="" loading="lazy" width="480" height="360">
+<div class="wish-info">
+<p class="wish-category">Цели</p>
+<h2>Квартира</h2>
 <p class="wish-description">Ну тут я думаю все очевидно.</p>
 <p class="wish-price">Цель</p>
+</div>
+<button type="button" class="wish-copy" data-copy hidden title="Скопировать ссылку" aria-label="Скопировать ссылку на желание «Квартира»"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7L12 5M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7L12 19"/></svg></button><span class="copy-feedback" role="status"></span>
 </article>
 <article class="wish-card" id="driving" data-wish data-category="goals" data-status="wanted" data-currency="" data-price="">
-<h2><a class="" href="#driving">Вождение</a></h2>
-<div class="card-meta"><span class="wish-category">Цели</span><span>Хочу</span></div>
+<img class="wish-image" src="/personal-blog/assets/wishes/driving.webp" alt="" loading="lazy" width="480" height="360">
+<div class="wish-info">
+<p class="wish-category">Цели</p>
+<h2>Вождение</h2>
 <p class="wish-description">Получить наконец-таки права.</p>
 <p class="wish-price">Цель</p>
+</div>
+<button type="button" class="wish-copy" data-copy hidden title="Скопировать ссылку" aria-label="Скопировать ссылку на желание «Вождение»"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7L12 5M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7L12 19"/></svg></button><span class="copy-feedback" role="status"></span>
 </article>
 </div>
-<div class="empty-state" data-filter-empty hidden><p>По этим условиям ничего не найдено.</p></div>
+<div class="empty-state" data-filter-empty hidden><h2>Ничего не нашлось</h2><p>Попробуйте другой запрос или сбросьте фильтры.</p><button type="button" data-clear>Показать все желания</button></div>
 </section>
-<footer class="wishlist-footer"><a class="" href="https://shop.pygen.ru/">Лучший сайт с подарками - Вот он</a></footer></div></main>
+<footer class="wishlist-footer"><a class="" href="https://shop.pygen.ru/">Лучший сайт с подарками - Вот он</a></footer></div>
+  </main>
+  
   <footer class="site-footer">
-    <a class="footer-name" href="&#x2f;personal-blog&#x2f;">Feldmarshxll &amp; SuperciliosMe</a>
-    <span class="footer-note">Записки, проекты и немного личного</span>
-    <a class="back-to-top" href="#">Наверх <span aria-hidden="true">↑</span></a>
+    <a class="footer-name" href="&#x2f;personal-blog&#x2f;">Вишлисты</a>
+    <span class="footer-note">Подарки для supme и Feldmarshxll</span>
+    <a class="back-to-top" href="#main-content">Наверх</a>
   </footer>
+  
   <script src="&#x2f;personal-blog&#x2f;assets/scripts/site.js" defer></script>
   
 </body>

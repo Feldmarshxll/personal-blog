@@ -4,8 +4,8 @@
   const root = document.querySelector('[data-black-hole]');
   if (!root) return;
   const canvas = root.querySelector('canvas');
-  const button = root.querySelector('[data-animation-toggle]');
-  const label = root.querySelector('[data-animation-label]');
+  const button = document.querySelector('[data-animation-toggle]');
+  const label = button?.querySelector('[data-animation-label]');
   const context = canvas && canvas.getContext('2d');
   if (!context || !button || !label) return;
 
@@ -42,12 +42,12 @@
   // Broad, low-opacity bloom gives the narrow bands room to breathe.
   paint.save();
   paint.filter = 'blur(19px)';
-  paint.strokeStyle = '#c2834633';
+  paint.strokeStyle = '#f1964255';
   paint.lineWidth = 29;
   paint.beginPath();
   paint.ellipse(0, 0, 312, 50, 0, 0, Math.PI * 2);
   paint.stroke();
-  paint.strokeStyle = '#dcaa6460';
+  paint.strokeStyle = '#ffb057a0';
   paint.lineWidth = 14;
   paint.beginPath();
   paint.ellipse(0, 0, 146, 138, 0, 0, Math.PI * 2);
@@ -86,34 +86,30 @@
   }
 
   // The central void occludes the rear disk; its lensed rim rises above it.
-  const voidGradient = paint.createRadialGradient(0, 0, 116, 0, 0, 153);
+  paint.save();
+  paint.scale(1, .94);
+  const voidGradient = paint.createRadialGradient(0, 0, 138, 0, 0, 161);
   voidGradient.addColorStop(0, '#08090a');
-  voidGradient.addColorStop(.86, '#08090a');
+  voidGradient.addColorStop(.45, '#35190570');
   voidGradient.addColorStop(1, '#08090a00');
   paint.fillStyle = voidGradient;
-  paint.beginPath();
-  paint.ellipse(0, 0, 153, 146, 0, 0, Math.PI * 2);
-  paint.fill();
+  paint.fillRect(-161, -161, 322, 322);
+  paint.restore();
 
-  for (let i = 0; i < 48; i += 1) {
-    const r = 139 + i * .65;
-    const strength = Math.exp(-i / 12);
-    paint.strokeStyle = `rgba(248,${Math.round(194 + strength * 38)},${Math.round(121 + strength * 49)},${strength * .65})`;
-    paint.lineWidth = i < 5 ? 1 : .5;
+  const rim = paint.createLinearGradient(-48, -132, 48, 132);
+  rim.addColorStop(0, '#fff3d4');
+  rim.addColorStop(.48, '#ffb967');
+  rim.addColorStop(1, '#ce783860');
+  paint.strokeStyle = rim;
+  for (let i = 0; i < 80; i += 1) {
+    const r = 138 + i * .55;
+    paint.globalAlpha = Math.exp(-i / 19);
+    paint.lineWidth = i < 5 ? 1.3 : .35 + random() * .45;
     paint.beginPath();
-    for (let j = 0; j <= 150; j += 1) {
-      const angle = Math.PI + j / 150 * Math.PI;
-      const wave = Math.sin(angle * 19 + i * .5) * .15;
-      const x = Math.cos(angle) * (r + wave);
-      const y = Math.sin(angle) * (r * .94 + wave);
-      if (j === 0) paint.moveTo(x, y); else paint.lineTo(x, y);
-    }
-    paint.stroke();
-    paint.strokeStyle = `rgba(219,166,103,${strength * .28})`;
-    paint.beginPath();
-    paint.ellipse(0, 0, r, r * .94, 0, 0, Math.PI);
+    paint.ellipse(0, 0, r, r * .94, 0, 0, Math.PI * 2);
     paint.stroke();
   }
+  paint.globalAlpha = 1;
 
   // The foreground disk curves around the lower part of the silhouette.
   for (let i = 0; i < 74; i += 1) {
@@ -126,7 +122,7 @@
     gradient.addColorStop(.73, `rgba(231,177,105,${alpha * .8})`);
     gradient.addColorStop(1, 'rgba(151,88,33,0)');
     paint.strokeStyle = gradient;
-    paint.lineWidth = .55;
+    paint.lineWidth = .85;
     paint.beginPath();
     for (let j = 0; j <= 240; j += 1) {
       const x = -446 + j / 240 * 892;
@@ -146,6 +142,7 @@
     context.scale(width / SIZE, height / 1000);
     context.drawImage(scene, 0, 0);
     stars.forEach((star) => {
+      if (Math.hypot(star.x - 620, star.y - 465) < 145) return;
       const shimmer = .8 + Math.sin(elapsed * .0004 + star.phase) * .2;
       context.fillStyle = `rgba(230,218,196,${star.alpha * shimmer})`;
       context.beginPath();
@@ -162,7 +159,7 @@
       const r = 165 + (i % 29) * 8.3;
       const x = Math.cos(angle) * r;
       const y = Math.sin(angle) * r * .15;
-      if (Math.abs(x) < 154) continue;
+      if (Math.abs(x) < 154 || Math.abs(Math.cos(angle + .22) * r) < 154) continue;
       context.strokeStyle = `rgba(255,211,146,${.2 + (i % 5) * .08})`;
       context.lineWidth = .9 + (i % 3) * .35;
       context.beginPath();
@@ -189,6 +186,7 @@
     if (!shouldRun() && frame !== null) { window.cancelAnimationFrame(frame); frame = null; previousTime = 0; }
     button.setAttribute('aria-pressed', String(paused));
     label.textContent = paused ? 'Включить анимацию' : 'Приостановить анимацию';
+    button.title = label.textContent;
   };
   const resize = () => {
     width = root.clientWidth;

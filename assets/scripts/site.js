@@ -1,75 +1,99 @@
-/* Navigation and progressively enhanced, currency-aware wishlist filtering. */
+/* The static page already contains all wishes and store links. */
 (() => {
   'use strict';
-  const header = document.querySelector('.site-header');
-  const menu = document.querySelector('.menu-toggle');
-  const navigation = document.querySelector('#site-navigation');
-  if (header && menu && navigation) {
-    header.classList.add('js-navigation');
-    menu.hidden = false;
-    const close = (restoreFocus = false) => {
-      menu.setAttribute('aria-expanded', 'false');
-      navigation.classList.remove('is-open');
-      if (restoreFocus) menu.focus();
-    };
-    menu.addEventListener('click', () => {
-      const open = menu.getAttribute('aria-expanded') !== 'true';
-      menu.setAttribute('aria-expanded', String(open));
-      navigation.classList.toggle('is-open', open);
+  const root = document.querySelector('[data-wishlist]');
+  if (!root) return;
+
+  const cards = [...root.querySelectorAll('[data-wish]')];
+  const toolbar = root.querySelector('[data-wishlist-toolbar]');
+  const search = toolbar.querySelector('[data-filter-search]');
+  const category = toolbar.querySelector('[data-filter-category]');
+  const status = toolbar.querySelector('[data-filter-status]');
+  const currency = toolbar.querySelector('[data-filter-currency]');
+  const budget = toolbar.querySelector('[data-filter-budget]');
+  const reset = toolbar.querySelector('[data-filter-reset]');
+  const details = toolbar.querySelector('details');
+  const count = root.querySelector('[data-filter-count]');
+  const total = count.textContent;
+  const grid = root.querySelector('.wishlist-grid');
+  const empty = root.querySelector('[data-filter-empty]');
+  const compact = matchMedia('(max-width: 60rem)');
+  const normalize = (s) => s.trim().toLowerCase().replaceAll('ё', 'е');
+  const texts = cards.map((card) => normalize(
+    [...card.querySelectorAll('h2, .wish-description')].map((node) => node.textContent).join(' ')
+  ));
+
+  function update() {
+    const query = normalize(search.value);
+    const limit = budget?.valueAsNumber >= 0 ? budget.valueAsNumber : Infinity;
+    let visible = 0;
+    cards.forEach((card, i) => {
+      const item = card.dataset;
+      const matches = texts[i].includes(query)
+        && (!category.value || category.value === item.category)
+        && (!status?.value || status.value === item.status)
+        && (!currency?.value || !item.price || currency.value === item.currency)
+        && (!item.price || Number(item.price) <= limit);
+      card.hidden = !matches;
+      if (matches) visible += 1;
     });
-    header.addEventListener('keydown', (event) => {
-      if (event.key === 'Escape' && menu.getAttribute('aria-expanded') === 'true') close(true);
-    });
-    document.addEventListener('click', (event) => { if (!header.contains(event.target)) close(); });
-    navigation.addEventListener('click', (event) => { if (event.target.closest('a')) close(); });
-    window.matchMedia('(min-width: 761px)').addEventListener('change', () => close());
+    const filtered = category.value || status?.value || currency?.value || budget?.value;
+    reset.hidden = !filtered && !search.value;
+    count.textContent = reset.hidden ? total : `Найдено ${visible} из ${cards.length}`;
+    grid.hidden = visible === 0;
+    empty.hidden = visible !== 0;
   }
 
-  document.querySelectorAll('[data-wishlist]').forEach((root) => {
-    const cards = [...root.querySelectorAll('[data-wish]')];
-    const category = root.querySelector('[data-filter-category]');
-    const status = root.querySelector('[data-filter-status]');
-    const currency = root.querySelector('[data-filter-currency]');
-    const budget = root.querySelector('[data-filter-budget]');
-    const reset = root.querySelector('[data-filter-reset]');
-    const count = root.querySelector('[data-filter-count]');
-    const empty = root.querySelector('[data-filter-empty]');
-    const toolbar = root.querySelector('.wishlist-toolbar');
-    if (!category || !status || !currency || !budget || !toolbar) return;
-    const selected = (control) => control.value === 'all' ? '' : control.value;
-    if (count) { count.setAttribute('role', 'status'); count.setAttribute('aria-live', 'polite'); count.setAttribute('aria-atomic', 'true'); }
-    const update = () => {
-      const categoryValue = selected(category);
-      const statusValue = selected(status);
-      const currencyValue = selected(currency);
-      budget.disabled = !currencyValue;
-      budget.title = currencyValue ? 'Максимальная цена в выбранной валюте' : 'Сначала выберите валюту';
-      const rawBudget = budget.value.trim();
-      const numericBudget = Number(rawBudget);
-      const hasBudget = Boolean(currencyValue && rawBudget !== '' && Number.isFinite(numericBudget) && numericBudget >= 0);
-      let visible = 0;
-      cards.forEach((card) => {
-        const rawPrice = card.dataset.price || '';
-        const price = Number(rawPrice);
-        const hasPrice = rawPrice !== '' && Number.isFinite(price);
-        const matches = (!categoryValue || card.dataset.category === categoryValue)
-          && (!statusValue || card.dataset.status === statusValue)
-          && (!currencyValue || !hasPrice || card.dataset.currency === currencyValue)
-          && (!hasBudget || !hasPrice || price <= numericBudget);
-        card.hidden = !matches;
-        if (matches) visible += 1;
-      });
-      if (count) count.textContent = `Показано: ${visible} из ${cards.length}`;
-      if (empty) empty.hidden = visible !== 0;
-    };
-    [category, status, currency].forEach((control) => control.addEventListener('change', update));
-    budget.addEventListener('input', update);
-    if (reset) reset.addEventListener('click', () => {
-      [category, status, currency].forEach((control) => { control.selectedIndex = 0; });
-      budget.value = '';
-      update();
-    });
+  function clearFilters() {
+    toolbar.reset();
     update();
-    toolbar.hidden = false;
+  }
+
+  function revealWish() {
+    const target = document.getElementById(location.hash.slice(1));
+    if (!target?.matches('[data-wish]')) return;
+    if (target.hidden) clearFilters();
+    target.scrollIntoView({ block: 'center' });
+  }
+
+  toolbar.addEventListener('submit', (event) => event.preventDefault());
+  toolbar.addEventListener('input', (event) => {
+    if (currency && budget) {
+      // Never compare amounts in different currencies.
+      if (event.target === currency && !currency.value) budget.value = '';
+      if (budget.value && !currency.value) currency.selectedIndex = 1;
+    }
+    update();
+  });
+  for (const button of [reset, empty.querySelector('[data-clear]')]) {
+    button.addEventListener('click', () => {
+      clearFilters();
+      search.focus();
+    });
+  }
+  details.open = !compact.matches;
+  compact.addEventListener('change', () => { details.open = !compact.matches; });
+  toolbar.hidden = false;
+  update();
+  revealWish();
+  window.addEventListener('hashchange', revealWish);
+
+  cards.forEach((card) => {
+    const button = card.querySelector('[data-copy]');
+    const feedback = card.querySelector('.copy-feedback');
+    let timer;
+    button.hidden = false;
+    button.addEventListener('click', async () => {
+      const url = new URL(location.pathname, location.origin);
+      url.hash = card.id;
+      try {
+        await navigator.clipboard.writeText(url.href);
+        feedback.textContent = 'Ссылка скопирована';
+        window.clearTimeout(timer);
+        timer = window.setTimeout(() => { feedback.textContent = ''; }, 2000);
+      } catch {
+        window.prompt('Скопируйте ссылку на желание', url.href);
+      }
+    });
   });
 })();

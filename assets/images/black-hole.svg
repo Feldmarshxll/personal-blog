@@ -3,8 +3,8 @@
     <radialGradient id="haze"><stop stop-color="#a86227" stop-opacity=".24"/><stop offset=".5" stop-color="#885020" stop-opacity=".12"/><stop offset="1" stop-color="#0b0c0e" stop-opacity="0"/></radialGradient>
     <linearGradient id="disk" x1="-440" y1="0" x2="430" y2="0" gradientUnits="userSpaceOnUse"><stop stop-color="#75421f" stop-opacity="0"/><stop offset=".25" stop-color="#bb7237" stop-opacity=".6"/><stop offset=".52" stop-color="#ffe8bd"/><stop offset=".8" stop-color="#bd7237" stop-opacity=".6"/><stop offset="1" stop-color="#593519" stop-opacity="0"/></linearGradient>
     <linearGradient id="ring" x1="-120" y1="-130" x2="120" y2="130" gradientUnits="userSpaceOnUse"><stop stop-color="#ae6830"/><stop offset=".48" stop-color="#ffe7b8"/><stop offset="1" stop-color="#9b552b"/></linearGradient>
-    <filter id="blur"><feGaussianBlur stdDeviation="19"/></filter>
-    <filter id="soft"><feGaussianBlur stdDeviation="4"/></filter>
+    <filter id="blur" x="-35%" y="-75%" width="170%" height="250%"><feGaussianBlur stdDeviation="19"/></filter>
+    <filter id="soft" x="-25%" y="-75%" width="150%" height="250%"><feGaussianBlur stdDeviation="4"/></filter>
     <filter id="grain"><feTurbulence baseFrequency=".15 .5" numOctaves="3" seed="5" type="fractalNoise"/><feColorMatrix type="saturate" values="0"/><feComposite in2="SourceGraphic" operator="in"/><feBlend in="SourceGraphic" mode="soft-light"/></filter>
   </defs>
   <ellipse cx="620" cy="478" rx="505" ry="393" fill="url(#haze)"/>

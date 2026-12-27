@@ -4,51 +4,75 @@
 
 
 
+
+
 <!doctype html>
 <html lang="ru">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#0b0c0e">
-  <title>Обзор · Feldmarshxll &amp; SuperciliosMe</title>
-  <meta name="description" content="Записки, проекты и немного личного">
+  <meta name="theme-color" content="#07090d">
+  <title>Вишлисты</title>
+  <meta name="description" content="Подарки для supme и Feldmarshxll">
   <link rel="icon" type="image/svg+xml" href="&#x2f;personal-blog&#x2f;assets/images/favicon.svg">
+  <link rel="preload" href="&#x2f;personal-blog&#x2f;assets/fonts/manrope-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="&#x2f;personal-blog&#x2f;assets/styles/site.css">
   
 </head>
-<body class="inner-page">
+<body class="home-page">
   <a class="skip-link" href="#main-content">Перейти к содержимому</a>
   <header class="site-header">
-    <a class="site-brand" href="&#x2f;personal-blog&#x2f;" aria-label="Feldmarshxll &amp; SuperciliosMe — главная">
-      <svg class="brand-mark" viewBox="0 0 40 40" fill="none" aria-hidden="true"><circle cx="20" cy="20" r="9" stroke="currentColor"/><ellipse cx="20" cy="20" rx="19" ry="6" transform="rotate(-28 20 20)" stroke="currentColor"/><circle cx="20" cy="20" r="3" fill="currentColor"/></svg>
-      <span>Feldmarshxll &amp; SuperciliosMe</span>
+    <a class="site-brand" href="&#x2f;personal-blog&#x2f;" aria-label="Вишлисты — главная">
+      <svg class="brand-mark" viewBox="0 0 48 40" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <circle cx="23" cy="21" r="13"/>
+        <ellipse cx="23" cy="21" rx="23" ry="5.6" transform="rotate(-27 23 21)"/>
+        <path d="M37 0q1 6 6 6-5 1-6 6-1-5-6-6 5 0 6-6" fill="currentColor" stroke="none"/>
+      </svg>
+      Вишлисты
     </a>
-    <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-navigation" hidden><span>Меню</span><span class="menu-lines" aria-hidden="true"></span></button>
-    <nav class="site-navigation" id="site-navigation" aria-label="Основная навигация">
-      <a href="&#x2f;personal-blog&#x2f;">Главная</a>
-      <a href="&#x2f;personal-blog&#x2f;blog/">Блог и портфолио</a>
-      <a href="&#x2f;personal-blog&#x2f;personal/" aria-current="page">Личное</a>
-    </nav>
+    
+    
+    <button class="animation-toggle" type="button" data-animation-toggle aria-pressed="false" hidden>
+      <span class="pause-symbol" aria-hidden="true"></span><span data-animation-label>Приостановить анимацию</span>
+    </button>
+    
   </header>
   
-  <main id="main-content" tabindex="-1"><div class="page-shell prose"><header class="page-intro"><h1>Вишлисты</h1></header>
+  <main id="main-content" tabindex="-1">
+    
+<section class="hero" aria-labelledby="hero-title">
+  <div class="orbit-stage">
+    <div class="hero-cosmos" data-black-hole>
+      <img class="black-hole-fallback" src="&#x2f;personal-blog&#x2f;assets/images/black-hole.svg" alt="" width="1200" height="1000">
+      <canvas class="black-hole-canvas" aria-hidden="true" hidden></canvas>
+    </div>
+  </div>
+  <h1 id="hero-title">Кому подарок?</h1>
+  <div class="owners">
+    
+      <a class="owner owner-his" href="&#x2f;personal-blog&#x2f;personal&#x2f;wishlists&#x2f;his&#x2f;">
+        <span class="owner-title">Feldmarshxll</span>
+        <span class="owner-count">27 желаний</span>
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M3 12h17m-7-7 7 7-7 7"/>
+        </svg>
+      </a>
+    
+      <a class="owner owner-mine" href="&#x2f;personal-blog&#x2f;personal&#x2f;wishlists&#x2f;mine&#x2f;">
+        <span class="owner-title">supme</span>
+        <span class="owner-count">13 желаний</span>
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M3 12h17m-7-7 7 7-7 7"/>
+        </svg>
+      </a>
+    
+  </div>
+</section>
 
-<div class="card-grid">
-<article class="content-card">
-<h2><a class="" href="/personal-blog/personal/wishlists/his/">Его wishlist</a></h2>
-<p class="card-meta">Позиций в списке: 27</p>
-</article>
-<article class="content-card">
-<h2><a class="" href="/personal-blog/personal/wishlists/mine/">Мой wishlist</a></h2>
-<p class="card-meta">Позиций в списке: 13</p>
-</article>
-</div></div></main>
-  <footer class="site-footer">
-    <a class="footer-name" href="&#x2f;personal-blog&#x2f;">Feldmarshxll &amp; SuperciliosMe</a>
-    <span class="footer-note">Записки, проекты и немного личного</span>
-    <a class="back-to-top" href="#">Наверх <span aria-hidden="true">↑</span></a>
-  </footer>
-  <script src="&#x2f;personal-blog&#x2f;assets/scripts/site.js" defer></script>
+
+  </main>
   
+  <script src="&#x2f;personal-blog&#x2f;assets/scripts/site.js" defer></script>
+  <script src="&#x2f;personal-blog&#x2f;assets/scripts/black-hole.js" defer></script>
 </body>
 </html>
