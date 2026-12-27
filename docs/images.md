@@ -8,7 +8,7 @@
 
 | Файл | Страница источника |
 | --- | --- |
-| `canon-eos-r7.webp` | [Canon EOS R7](https://personal.canon.jp/product/camera/eos/r7) |
+| `canon-eos-r7.webp` | [Canon EOS R7](https://in.canon/en/consumer/eos-r7/body/specification) |
 | `sigma-105-f1-4-lens.webp` | [Sigma 105mm F1.4 DG HSM Art](https://www.sigma-global.com/en/lenses/a018_105_14/) |
 | `lego-technic-42096-porsche-911-rsr.webp` | [LEGO Technic 42096 Porsche 911 RSR, 1580 деталей, Porsche WAP0400050S911](https://shop.porsche.com/de/de-DE/p/lego-technic-porsche-911-rsr-P-WAP0400050S911/WAP0400050S911) |
 | `asus-radeon-rx-9070-gre.webp` | [ASUS Prime Radeon RX 9070 GRE OC Edition 12GB GDDR6 PRIME-RX9070GRE-O12G](https://www.asus.com/motherboards-components/graphics-cards/prime/prime-rx9070gre-o12g/techspec/) |
