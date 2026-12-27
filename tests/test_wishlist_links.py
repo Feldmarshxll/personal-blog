@@ -1,6 +1,7 @@
 """Exercise the monitor offline. No shop or Telegram credentials are needed."""
 
 from contextlib import chdir, redirect_stderr, redirect_stdout
+from http.client import HTTPMessage
 from io import BytesIO, StringIO
 import json
 import os
@@ -31,11 +32,15 @@ SHOP = 'https://store.invalid/one'
 OTHER = 'https://store.invalid/two'
 
 
-def reply(code=200, data='Product', url=SHOP, location=None):
-    fp = BytesIO(data.encode())
+def reply(code=200, data='Product', url=SHOP, location=None, charset='utf-8'):
+    headers = HTTPMessage()
+    headers['Content-Type'] = f'text/html; charset={charset}'
+    if location:
+        headers['Location'] = location
+    fp = BytesIO(data.encode(charset))
     if code >= 400:
-        return HTTPError(url, code, 'private response', {}, fp)
-    response = addinfourl(fp, {'location': location} if location else {}, url, code)
+        return HTTPError(url, code, 'private response', headers, fp)
+    response = addinfourl(fp, headers, url, code)
     response.msg = 'private response'
     return response
 
@@ -173,8 +178,24 @@ class CheckTests(unittest.TestCase):
         self.assertNotIn('Кубик', summary)
         self.assertNotIn('Книга', summary)
 
+    def test_captcha_in_declared_legacy_charset_is_not_a_missing_product(self):
+        page = '<title>Подтвердите, что вы не робот</title>'
+        log, summary = self.check(reply(404), reply(404, page, charset='windows-1251'), reply(url=OTHER))
+        self.assertIn('капча', log)
+        self.assertEqual(summary, '')
+
+    def test_unknown_charset_does_not_interrupt_other_shops(self):
+        response = reply(410, '<h1>Доступ к сайту ограничен</h1>')
+        response.headers.replace_header('Content-Type', 'text/html; charset=unknown-encoding')
+        log, summary = self.check(reply(410), response, reply(url=OTHER))
+        self.assertIn('блокировка', log)
+        self.assertIn('mine/#book [2] — HTTP 200', log)
+        self.assertEqual(summary, '')
+
     def test_challenge_in_a_404_body_cancels_the_alert(self):
         examples = [
+            ('<h1>Доступ к сайту ограничен</h1>', 'блокиров'),
+            ('<h1>Are you a robot?</h1>', 'капч'),
             ('<html><body>Доступ временно ограничен</body></html>', 'блокиров'),
             ('<h1><span>Verify you are human</span></h1>', 'капч'),
             ('<title>Ой!</title><button>Я&nbsp;не <span>робот</span></button>', 'капч'),

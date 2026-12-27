@@ -59,13 +59,19 @@ class ChallengePage(HTMLParser):
 def challenge_reason(response):
     path = urlsplit(response.geturl()).path.lower()
     page = ChallengePage()
-    page.feed(response.read(65536).decode('utf-8', errors='ignore'))
+    raw = response.read(65536)
+    try:
+        text = raw.decode(response.headers.get_content_charset('utf-8'), errors='replace')
+    except (LookupError, UnicodeError):
+        text = raw.decode('utf-8', errors='replace')
+    page.feed(text)
     page.close()
     text = ' '.join(page.words)
     if ('captcha' in path or page.captcha_form
-            or re.search(r'\bcaptcha\b|капча|(?:вы|я) не робот|вы человек|verify you are human', text)):
+            or re.search(r'\bcaptcha\b|капча|(?:вы|я) не робот|вы человек|verify you are human|are you a robot', text)):
         return 'капча'
-    if re.search(r'access denied|checking your browser|just a moment|доступ (?:временно )?ограничен', text):
+    if re.search(r'access denied|checking your browser|just a moment|'
+                 r'доступ (?:к сайту )?(?:временно )?ограничен', text):
         return 'блокировка'
     return ''
 
