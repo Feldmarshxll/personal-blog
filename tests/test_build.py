@@ -66,15 +66,21 @@ class RealBuildTests(unittest.TestCase):
         build(self.root)
         site = self.root / '.build/site'
         self.assertFalse((site / 'blog').exists())
-        for path in ('index.html', 'personal/index.html', '404.html', 'sitemap.xml',
+        for path in ('index.html', 'personal/index.html', '404.html', 'sitemap.xml', 'search.json',
                      'personal/wishlists/mine/index.html'):
             html = unescape((site / path).read_text(encoding='utf-8'))
-            self.assertNotIn('/personal-blog/blog/', html)
+            self.assertNotRegex(html, r'(?<!-)blog/')
             if path in ('index.html', 'personal/index.html'):
                 self.assertRegex(html, r'(?s)<a [^>]*href="/personal-blog/personal/wishlists/mine/"[^>]*>'
                                        r'(?:(?!</a>).)*Мой список(?:(?!</a>).)*1 желание.*?</a>')
         self.assertEqual(check_links(site, '/personal-blog/',
                                      'https://feldmarshxll.github.io/personal-blog/'), [])
+
+    def test_legacy_redirect_keeps_wish_anchor_and_works_without_scripts(self):
+        build(self.root)
+        html = unescape((self.root / '.build/site/Старый wishlist/index.html').read_text(encoding='utf-8'))
+        self.assertIn('location.hash', html)
+        self.assertIn('<noscript><meta http-equiv="refresh" content="0; url=/personal-blog/personal/wishlists/mine/', html)
 
     def test_home_collections_appear_independently(self):
         projects = self.root / 'content/projects'

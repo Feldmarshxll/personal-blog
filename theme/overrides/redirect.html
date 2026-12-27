@@ -1,2 +1,8 @@
 {% extends "main.html" %}
-{% block head_extra %}<meta http-equiv="refresh" content="0; url={{ page.meta.redirect_url | e }}"><link rel="canonical" href="{{ page.meta.redirect_url | e }}">{% endblock %}
+{% block head_extra %}
+<link rel="canonical" href="{{ page.meta.redirect_url | e }}">
+<script>
+  location.replace(document.querySelector('link[rel="canonical"]').href + location.hash);
+</script>
+<noscript><meta http-equiv="refresh" content="0; url={{ page.meta.redirect_url | e }}"></noscript>
+{% endblock %}
