@@ -12,6 +12,7 @@ categories:
     title: Цели
 items:
   - id: new-laptop
+    image: assets/wishes/new-laptop.webp
     title: Новый ноутбук
     description: Для работы, учебы и хобби.
     category: tech
@@ -23,6 +24,7 @@ items:
     currency: USD
     status: wanted
   - id: hyperx-headphones
+    image: assets/wishes/hyperx-headphones.webp
     title: Наушники HyperX
     description: Уже 2 раза дарил такие же - супер.
     category: tech
@@ -34,6 +36,7 @@ items:
     currency: RUB
     status: wanted
   - id: bloom-century-hoodie
+    image: assets/wishes/bloom-century-hoodie.webp
     title: Худи Bloom Century
     description: Поршик.
     category: clothing
@@ -45,6 +48,7 @@ items:
     currency: RUB
     status: wanted
   - id: indiwd-t-shirts
+    image: assets/wishes/indiwd-t-shirts.webp
     title: Футболки от Indiwd
     description: Давно слежу за этим брендом, отличная одежда.
     category: clothing
@@ -60,6 +64,7 @@ items:
     currency: RUB
     status: wanted
   - id: competitive-data-science
+    image: assets/wishes/competitive-data-science.webp
     title: Соревновательный Data Science
     description: Давно уже мечтаю попробовать себя в соревновательном Data Science.
     category: textbooks
@@ -71,6 +76,7 @@ items:
     currency: RUB
     status: wanted
   - id: art-of-computer-programming-volume-3
+    image: assets/wishes/art-of-computer-programming-volume-3.webp
     title: "Искусство программирования: 3 том"
     description: Библия программирования, основа CS, и тд.
     category: textbooks
@@ -84,6 +90,7 @@ items:
     currency: RUB
     status: wanted
   - id: art-of-computer-programming-volume-4a
+    image: assets/wishes/art-of-computer-programming-volume-4a.webp
     title: "Искусство программирования: 4А том"
     description: Библия программирования, основа CS, и тд.
     category: textbooks
@@ -97,6 +104,7 @@ items:
     currency: RUB
     status: wanted
   - id: grokking-algorithms-second-edition
+    image: assets/wishes/grokking-algorithms-second-edition.webp
     title: Грокаем алгоритмы 2-е изд.
     description: По сути, я эту книгу уже знаю, но в коллекцию пойдет.
     category: textbooks
@@ -108,6 +116,7 @@ items:
     currency: RUB
     status: wanted
   - id: thinking-fast-and-slow
+    image: assets/wishes/thinking-fast-and-slow.webp
     title: Думай медленно... решай быстро
     description: Интересная книга про психологию от известного психолога.
     category: textbooks
@@ -121,6 +130,7 @@ items:
     currency: RUB
     status: wanted
   - id: neural-network-work
+    image: assets/wishes/neural-network-work.webp
     title: Работа с нейронками
     description: Дообучить (RAG) нейронку на постах Медведева.
     category: goals
@@ -128,6 +138,7 @@ items:
     links: []
     status: wanted
   - id: dissertation
+    image: assets/wishes/dissertation.webp
     title: Диссертация
     description: Создать первый рабочий прототип и поставить его на обучение.
     category: goals
@@ -135,6 +146,7 @@ items:
     links: []
     status: wanted
   - id: apartment
+    image: assets/wishes/apartment.webp
     title: Квартира
     description: Ну тут я думаю все очевидно.
     category: goals
@@ -142,6 +154,7 @@ items:
     links: []
     status: wanted
   - id: driving
+    image: assets/wishes/driving.webp
     title: Вождение
     description: Получить наконец-таки права.
     category: goals

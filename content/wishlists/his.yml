@@ -16,6 +16,7 @@ categories:
     title: Увлечения
 items:
   - id: portable-game-console
+    image: assets/wishes/portable-game-console.webp
     title: Портативная игровая консоль
     description: Для учебы.
     category: tech
@@ -27,6 +28,7 @@ items:
     currency: RUB
     status: wanted
   - id: action-camera
+    image: assets/wishes/action-camera.webp
     title: Экшн-камера
     description: Лапсики записывать.
     category: tech
@@ -38,6 +40,7 @@ items:
     currency: RUB
     status: wanted
   - id: canon-eos-r7
+    image: assets/wishes/canon-eos-r7.webp
     title: Canon EOS R7
     description: Ну надо же новую камеру искать.
     category: tech
@@ -49,6 +52,7 @@ items:
     currency: RUB
     status: wanted
   - id: logitech-steering-wheel
+    image: assets/wishes/logitech-steering-wheel.webp
     title: Руль Logitech
     description: Кататься.
     category: tech
@@ -60,6 +64,7 @@ items:
     currency: RUB
     status: wanted
   - id: toy-car
+    image: assets/wishes/toy-car.webp
     title: Машинка
     description: Помнить легенду
     category: small-things
@@ -71,6 +76,7 @@ items:
     currency: RUB
     status: wanted
   - id: night-light
+    image: assets/wishes/night-light.webp
     title: Ночник
     description: Планы записывать.
     category: small-things
@@ -82,6 +88,7 @@ items:
     currency: RUB
     status: wanted
   - id: sigma-105-f1-4-lens
+    image: assets/wishes/sigma-105-f1-4-lens.webp
     title: Объектив Sigma 105 f/1.4
     description: Надо-надо.
     category: small-things
@@ -93,6 +100,7 @@ items:
     currency: RUB
     status: wanted
   - id: button-fidget-cube
+    image: assets/wishes/button-fidget-cube.webp
     title: Кубик антистресс с кнопками
     description: НУ, Я, ПРОСТО, МНОГО, ОРУ.
     category: small-things
@@ -104,6 +112,7 @@ items:
     currency: RUB
     status: wanted
   - id: infinity-cube
+    image: assets/wishes/infinity-cube.webp
     title: Бесконечный куб
     description: Что такое рекурсия?
     category: small-things
@@ -115,6 +124,7 @@ items:
     currency: RUB
     status: wanted
   - id: lego-technic-42096-porsche-911-rsr
+    image: assets/wishes/lego-technic-42096-porsche-911-rsr.webp
     title: Конструктор LEGO Technic 42096 Porsche 911 RSR
     description: Что такое рекурсия?
     category: small-things
@@ -126,6 +136,7 @@ items:
     currency: RUB
     status: wanted
   - id: glacial-drinking-water-19l
+    image: assets/wishes/glacial-drinking-water-19l.webp
     title: Вода питьевая Ледниковая 19л
     description: На попить.
     category: small-things
@@ -137,6 +148,7 @@ items:
     currency: RUB
     status: wanted
   - id: minecraft-furnace
+    image: assets/wishes/minecraft-furnace.webp
     title: Печь из Майнкрафт
     description: Согреться.
     category: humor
@@ -148,6 +160,7 @@ items:
     currency: RUB
     status: wanted
   - id: ussr-countryball
+    image: assets/wishes/ussr-countryball.webp
     title: Кантриболл СССР
     description: Вставай, страна огромная.
     category: humor
@@ -159,6 +172,7 @@ items:
     currency: RUB
     status: wanted
   - id: khrushchyovka-lamp
+    image: assets/wishes/khrushchyovka-lamp.webp
     title: Светильник-хрущевка
     description: Страшно одному спать.
     category: humor
@@ -170,6 +184,7 @@ items:
     currency: RUB
     status: wanted
   - id: doormat
+    image: assets/wishes/doormat.webp
     title: Придверный коврик
     description: Ну правильно, неча тут.
     category: humor
@@ -181,6 +196,7 @@ items:
     currency: RUB
     status: wanted
   - id: radioactive-warning-sticker
+    image: assets/wishes/radioactive-warning-sticker.webp
     title: Наклейка Опасно Радиоактивные вещества или излучение
     description: На туалет повесить.
     category: humor
@@ -192,6 +208,7 @@ items:
     currency: RUB
     status: wanted
   - id: passport-cover
+    image: assets/wishes/passport-cover.webp
     title: Обложка на паспорт с принтом
     description: ну это просто прикольно
     category: small-things
@@ -201,6 +218,7 @@ items:
         url: https://ozon.ru/t/loWs025
     status: wanted
   - id: keyboard-keychain
+    image: assets/wishes/keyboard-keychain.webp
     title: Брелок-антистресс с клавишами и подсветкой
     description: в рассрочку на 20 лет
     category: small-things
@@ -210,6 +228,7 @@ items:
         url: https://ozon.ru/t/5qLP12B
     status: wanted
   - id: baseball-cap
+    image: assets/wishes/baseball-cap.webp
     title: Бейсболка
     description: я балбесик бебебе
     category: clothing
@@ -219,6 +238,7 @@ items:
         url: https://ozon.ru/t/d1iBYx7
     status: wanted
   - id: airsoft
+    image: assets/wishes/airsoft.webp
     title: Страйкбольный привод
     description: заранее к контракту готов
     category: hobbies
@@ -226,6 +246,7 @@ items:
     links: []
     status: wanted
   - id: laser-pointer
+    image: assets/wishes/laser-pointer.webp
     title: Лазерная указка
     description: зачем использовать спички
     category: hobbies
@@ -233,6 +254,7 @@ items:
     links: []
     status: wanted
   - id: car-sticker
+    image: assets/wishes/car-sticker.webp
     title: Автомобильная наклейка
     description: на будущее
     category: cars
@@ -242,6 +264,7 @@ items:
         url: https://ozon.ru/t/azUC3kh
     status: wanted
   - id: asus-radeon-rx-9070-gre
+    image: assets/wishes/asus-radeon-rx-9070-gre.webp
     title: Видеокарта ASUS Radeon RX 9070 GRE
     description: надо бы обновить
     category: tech
@@ -251,6 +274,7 @@ items:
         url: https://ozon.ru/t/QGfx20s
     status: wanted
   - id: indiwd-severny-kray
+    image: assets/wishes/indiwd-severny-kray.webp
     title: Футболка «Северный край»
     description: ну это надо
     category: clothing
@@ -260,6 +284,7 @@ items:
         url: https://indiwd.com/men/men-t-shirts/tshirtm624?page=4
     status: wanted
   - id: indiwd-kosmonavtika
+    image: assets/wishes/indiwd-kosmonavtika.webp
     title: Футболка «Космонавтика»
     description: без вопросов должно быть
     category: clothing
@@ -269,6 +294,7 @@ items:
         url: https://indiwd.com/men/men-t-shirts/tshirtm645?page=7
     status: wanted
   - id: lada-granta-sport
+    image: assets/wishes/lada-granta-sport.webp
     title: LADA Granta Sport
     description: только чёрную гранту спорт
     category: cars
@@ -278,6 +304,7 @@ items:
         url: https://www.lada.ru
     status: wanted
   - id: uaz-patriot
+    image: assets/wishes/uaz-patriot.webp
     title: УАЗ Патриот
     description: ну на повседнев Патрик
     category: cars
