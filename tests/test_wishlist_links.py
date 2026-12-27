@@ -56,7 +56,10 @@ class CheckTests(unittest.TestCase):
         self.wishlist('his', 'Feldmarshxll', 'cube', 'Кубик', [('Синий', SHOP)])
         self.wishlist('mine', 'supme', 'book', 'Книга <A>',
                       [('Том & 1', SHOP), ('Том 2', OTHER)])
-        self.path = Path('summary.html')
+        self.path = Path('summary.md')
+        self.enterContext(patch.dict(os.environ, GITHUB_EVENT_NAME='workflow_dispatch',
+                                     GITHUB_REPOSITORY='', GITHUB_RUN_ID='', GITHUB_OUTPUT='',
+                                     WISHLIST_SEND_REPORT='false', GITHUB_STEP_SUMMARY=''))
         self.enterContext(patch('socket.create_connection', side_effect=AssertionError))
         self.fetch = self.enterContext(patch('urllib.request.HTTPSHandler.https_open'))
         for target in ('HTTPHandler.http_open', 'FTPHandler.ftp_open'):
@@ -82,6 +85,23 @@ class CheckTests(unittest.TestCase):
         self.assertNotRegex(log, r'https?://|\.invalid|private response')
         return log, self.path.read_text(encoding='utf-8')
 
+    def test_only_completed_observations_can_publish_state_even_on_total_outage(self):
+        output = Path('outputs')
+        state = Path('state.json')
+        with patch.dict(os.environ, GITHUB_OUTPUT=str(output), WISHLIST_SEND_REPORT='true'):
+            self.fetch.side_effect = [reply(403), reply(429, url=OTHER)]
+            code, _ = run_command('check', str(self.path), '--state', str(state))
+            self.assertEqual(code, 1)
+            self.assertTrue(output.exists())
+            self.assertEqual(output.read_text().splitlines(), ['ready=true'])
+            self.assertEqual(len(json.loads(state.read_text())['links']), 2)
+            output.write_text('')
+            state.write_text('broken')
+            code, _ = run_command('check', str(self.path), '--state', str(state))
+            self.assertEqual(code, 1)
+            self.assertEqual(output.read_text(), '')
+            self.assertEqual(state.read_text(), 'broken')
+
     def test_checks_product_urls_once_and_flags_shared_addresses_even_when_available(self):
         log, summary = self.check(reply(), reply(url=OTHER))
         self.assertEqual([call.args[0].full_url for call in self.fetch.call_args_list], [SHOP, OTHER])
@@ -104,13 +124,14 @@ class CheckTests(unittest.TestCase):
         self.assertIn('Не удалось проверить — 1', report)
         self.assertNotIn('store.invalid', report)
 
-    def test_report_includes_the_original_alert_once_and_links_to_the_run(self):
+    def test_manual_summary_includes_totals_and_link_to_the_run_without_items(self):
         with patch.dict(os.environ, WISHLIST_SEND_REPORT='true',
                         GITHUB_REPOSITORY='owner/site', GITHUB_RUN_ID='321'):
             _, report = self.check(reply(404), reply(410), reply(url=OTHER))
         self.assertIn('Повторные 404/410 — 1', report)
-        self.assertEqual(report.count('/his/#cube'), 1)
-        self.assertEqual(report.count('/mine/#book'), 1)
+        self.assertNotIn('/his/#cube', report)
+        self.assertNotIn('/mine/#book', report)
+        self.assertIn('*Проверка ссылок вишлистов*', report)
         self.assertIn('https://github.com/owner/site/actions/runs/321', report)
 
     def test_report_keeps_failure_status_if_all_stores_are_blocked(self):
@@ -133,10 +154,14 @@ class CheckTests(unittest.TestCase):
                 log, summary = self.check(reply(), reply(data=html, url=OTHER),
                                           reply(data=html, url=OTHER))
                 self.sleep.assert_called_once_with(2)
+                if reason in ('товар распродан', 'нет в наличии'):
+                    self.assertIn(reason, log.lower())
+                    self.assertEqual(summary, '')
+                    continue
                 self.assertIn('Обновить', log)
                 self.assertIn(reason, summary.lower())
                 self.assertIn('Том 2', summary)
-                self.assertNotIn('Том &amp; 1', summary)
+                self.assertNotIn('Том & 1', summary)
                 self.assertNotIn('Кубик', summary)
 
     def test_redirect_to_store_root_counts_once_across_both_lists(self):
@@ -144,11 +169,11 @@ class CheckTests(unittest.TestCase):
         with patch.dict(os.environ, WISHLIST_SEND_REPORT='true'):
             log, summary = self.check(reply(302, location=root), reply(url=root),
                                       reply(301, location=root), reply(url=root), reply(url=OTHER))
-        self.assertIn('главную', summary)
+        self.assertIn('главную', log)
         self.assertIn('Обновить ссылки — 1', summary)
         self.assertIn('Повторные 404/410 — 0', summary)
-        self.assertIn('Кубик', summary)
-        self.assertIn('Том &amp; 1', summary)
+        self.assertNotIn('Кубик', summary)
+        self.assertNotIn('Том & 1', summary)
         self.assertNotIn('Том 2', summary)
         self.assertNotIn('utm_source', log)
 
@@ -198,12 +223,9 @@ class CheckTests(unittest.TestCase):
         self.assertIn('Обновить ссылки — 1', summary)
         self.assertIn('Не удалось проверить — 1', summary)
         self.assertIn('без признаков проблемы — 0', summary.lower())
-        confirmed, manual = summary.split('Проверить вручную')
-        self.assertIn('Кубик', confirmed)
-        self.assertNotIn('Кубик', manual)
-        self.assertNotIn('Том 2', confirmed)
-        self.assertIn('Том 2', manual)
-        self.assertIn('403', manual)
+        self.assertNotIn('Проверить вручную', summary)
+        self.assertNotIn('Кубик', summary)
+        self.assertNotIn('Том 2', summary)
         self.assertNotIn('store.invalid', summary)
 
     def test_redirect_to_store_with_www_is_followed(self):
@@ -251,12 +273,12 @@ class CheckTests(unittest.TestCase):
         self.assertIn('ни одного', summary)
         self.assertNotIn('href', summary)
 
-    def test_repeated_runs_do_not_share_alerts_or_require_historical_failures(self):
+    def test_stateless_local_previews_do_not_share_alerts(self):
         _, first = self.check(reply(), reply(410, url=OTHER), reply(410, url=OTHER))
         _, second = self.check(reply(), reply(410, url=OTHER), reply(410, url=OTHER))
         _, recovered = self.check(reply(), reply(url=OTHER))
         self.assertIn('Том 2', first)
-        self.assertNotIn('Том &amp; 1', first)
+        self.assertNotIn('Том & 1', first)
         self.assertEqual(first, second)
         self.assertEqual(recovered, '')
 
@@ -365,8 +387,8 @@ class CheckTests(unittest.TestCase):
                     self.assertEqual(self.sleep.call_count, 1)
                     self.assertGreater(self.sleep.call_args.args[0], 0)
                     self.assertIn('503', log)
-                    for part in ('Feldmarshxll · Кубик', 'Синий', 'supme · Книга &lt;A&gt;',
-                                 'Том &amp; 1', str(first), str(second),
+                    for part in ('Feldmarshxll · Кубик', 'Синий', r'supme · Книга <A\>',
+                                 'Том & 1', str(first), str(second),
                                  'https://site.invalid/base/personal/wishlists/his/#cube',
                                  'https://site.invalid/base/personal/wishlists/mine/#book'):
                         self.assertIn(part, summary)
@@ -377,7 +399,7 @@ class NotificationTests(unittest.TestCase):
     def setUp(self):
         folder = tempfile.TemporaryDirectory()
         self.addCleanup(folder.cleanup)
-        self.path = Path(folder.name) / 'summary.html'
+        self.path = Path(folder.name) / 'summary.md'
         self.path.write_text('private summary', encoding='utf-8')
         self.enterContext(patch.object(os, 'environ', {
             'TELEGRAM_BOT_TOKEN': 'fake-token', 'TELEGRAM_CHAT_ID': 'fake-chat',
@@ -407,10 +429,12 @@ class NotificationTests(unittest.TestCase):
         connection = self.connect.return_value
         response = connection.getresponse.return_value
         response.status = 200
-        response.read.return_value = b'{"ok":true}'
+        response.read.return_value = b'{"ok":true,"result":{"entities":[{"type":"bold"},{"type":"text_link"}]}}'
         code, log = run_command('notify', str(self.path))
         self.assertEqual(code, 0)
         self.assertIn('Telegram принял сообщение', log)
+        self.assertIn('MarkdownV2', log)
+        self.assertIn('ссылок 1', log)
         self.assertEqual(self.connect.call_args.args[0], 'api.telegram.org')
         self.assertEqual(connection.request.call_count, 1)
         method, path, body = connection.request.call_args.args[:3]
@@ -418,7 +442,7 @@ class NotificationTests(unittest.TestCase):
         data = json.loads(body)
         self.assertEqual(data['chat_id'], 'fake-chat')
         self.assertEqual(data['text'], 'private summary')
-        self.assertEqual(data['parse_mode'], 'HTML')
+        self.assertEqual(data['parse_mode'], 'MarkdownV2')
         self.assertNotRegex(log, r'fake-|telegram\.org|private summary')
 
     def test_delivery_errors_fail_without_leaking_details_or_retrying(self):

@@ -6,12 +6,17 @@ on:
   workflow_dispatch:
     inputs:
       send_report:
-        description: Отправить отчёт в Telegram даже без ошибок
+        description: Отправить краткую сводку в Telegram без списка товаров
         type: boolean
         default: false
 
 permissions:
   contents: read
+  actions: read
+
+concurrency:
+  group: wishlist-links-${{ github.ref }}
+  cancel-in-progress: false
 
 jobs:
   links:
@@ -26,25 +31,70 @@ jobs:
       - uses: actions/setup-python@v7.0.0
         with:
           python-version-file: .python-version
+      - name: Найти последнее состояние из этого процесса на main
+        id: previous
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          base="repos/$GITHUB_REPOSITORY/actions"
+          trusted=$(gh api "$base/workflows/wishlist-links.yml/runs?branch=main&per_page=100" \
+            --jq '.workflow_runs[] | select(.event == "schedule" or .event == "workflow_dispatch") | .id')
+          saved=$(gh api "$base/artifacts?name=wishlist-state&per_page=100" \
+            --jq '.artifacts | sort_by(.id) | reverse[] | select(.expired == false) | .workflow_run.id')
+          for run in $saved; do
+            if grep -Fxq "$run" <<< "$trusted"; then
+              echo "run=$run" >> "$GITHUB_OUTPUT"
+              echo "Загрузка истории из запуска $run"
+              exit 0
+            fi
+          done
+          echo "Предыдущая история отсутствует или истекла"
+      - name: Загрузить историю ссылок
+        if: steps.previous.outputs.run != ''
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: wishlist-state
+          path: ${{ runner.temp }}/wishlist-history
+          github-token: ${{ github.token }}
+          run-id: ${{ steps.previous.outputs.run }}
       - name: Подготовить Chromium и проверить распознавание страниц
         run: |
           python -m pip install -r requirements/links.txt
           python -m playwright install --with-deps --only-shell chromium
           python -m unittest discover -s tests/browser -p test_wishlist_browser.py -v
       - name: Проверить ссылки товаров
+        id: scan
         timeout-minutes: 16
         env:
+          PREVIOUS: ${{ steps.previous.outputs.run }}
           WISHLIST_SEND_REPORT: ${{ github.event_name == 'workflow_dispatch' && inputs.send_report }}
         run: |
-          python -m tools.check_wishlist_links check "$RUNNER_TEMP/wishlist-links.html" --browser headless
+          history="$RUNNER_TEMP/wishlist-history"
+          mkdir -p "$history"
+          if [[ -n "$PREVIOUS" ]]; then test -s "$history/state.json"; fi
+          python -m tools.check_wishlist_links check "$RUNNER_TEMP/wishlist-links.md" \
+            --state "$history/state.json" --browser headless
       - name: Отправить сводку в Telegram
+        id: notify
         if: ${{ !cancelled() && steps.checkout.outcome == 'success' }}
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: |
-          summary="$RUNNER_TEMP/wishlist-links.html"
-          if [ ! -f "$summary" ]; then
-            echo 'Проверка ссылок вишлистов прервалась. Подробности в журнале GitHub Actions.' > "$summary"
+          summary="$RUNNER_TEMP/wishlist-links.md"
+          if [[ ! -f "$summary" ]]; then
+            echo 'Проверка ссылок прервалась — подробности в GitHub Actions' > "$summary"
           fi
           /usr/bin/python3 -m tools.check_wishlist_links notify "$summary"
+          if [[ ! -s "$summary" || ( -n "$TELEGRAM_BOT_TOKEN" && -n "$TELEGRAM_CHAT_ID" ) ]]; then
+            echo 'delivered=true' >> "$GITHUB_OUTPUT"
+          fi
+      - name: Сохранить историю после уведомления
+        if: ${{ !cancelled() && steps.scan.outputs.ready == 'true' && steps.notify.outcome == 'success' && steps.notify.outputs.delivered == 'true' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: wishlist-state
+          path: ${{ runner.temp }}/wishlist-history/state.json
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 90
