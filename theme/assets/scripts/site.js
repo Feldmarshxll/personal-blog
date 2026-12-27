@@ -27,6 +27,24 @@
 
   document.querySelectorAll('[data-wishlist]').forEach((root) => {
     const cards = [...root.querySelectorAll('[data-wish]')];
+    cards.forEach((card) => {
+      const button = card.querySelector('[data-copy]');
+      const feedback = card.querySelector('.copy-feedback');
+      let timer;
+      button.hidden = false;
+      button.addEventListener('click', async () => {
+        const url = new URL(location.pathname, location.origin);
+        url.hash = card.id;
+        try {
+          await navigator.clipboard.writeText(url.href);
+          feedback.textContent = 'Ссылка скопирована';
+          window.clearTimeout(timer);
+          timer = window.setTimeout(() => { feedback.textContent = ''; }, 2000);
+        } catch {
+          window.prompt('Скопируйте ссылку на желание', url.href);
+        }
+      });
+    });
     const category = root.querySelector('[data-filter-category]');
     const status = root.querySelector('[data-filter-status]');
     const currency = root.querySelector('[data-filter-currency]');

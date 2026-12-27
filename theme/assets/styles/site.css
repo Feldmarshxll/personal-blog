@@ -214,3 +214,115 @@ main:focus { outline: none; }
 .series-pagination span { display: block; color: var(--muted); }
 .card-meta, .page-intro p, .article-meta { color: var(--muted); }
 .content-card { border-top: 1px solid var(--line); padding-block: 1.5rem; }
+
+/* Wish cards */
+.inner-page {
+  background-image: linear-gradient(transparent, var(--night) 44rem), url("../images/sky.webp");
+  background-position: top center;
+  background-size: 100% 44rem, max(100%, 88rem) auto;
+  background-repeat: no-repeat;
+}
+.wishlist-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.25rem;
+  align-content: start;
+}
+.wish-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  border-radius: 1.2rem;
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.wish-card:target { outline: 2px solid var(--gold); outline-offset: 4px; }
+.wish-open {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  border-radius: inherit;
+}
+.wish-image {
+  display: block;
+  width: calc(100% - 2px);
+  height: auto;
+  aspect-ratio: 4 / 3;
+  object-fit: contain;
+  border-radius: calc(1.2rem - 1px) calc(1.2rem - 1px) 0 0;
+  background: var(--image-bed);
+  margin: 1px auto 0;
+}
+.wish-info {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  padding: clamp(1.15rem, 1.5vw, 1.5rem);
+}
+.wish-category {
+  color: var(--muted);
+  font-size: .825rem;
+  margin-bottom: .45rem;
+}
+.wish-info:first-child .wish-category { padding-right: 2.8rem; }
+.wish-card h2 { font-weight: 650; font-size: 1.25rem; line-height: 1.3; letter-spacing: -.025em; }
+.wish-description, .wish-card .card-meta { margin-top: .5rem; color: var(--muted); font-size: .95rem; }
+.wish-price {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: .5rem;
+  margin-top: auto;
+  padding-top: 1.4rem;
+  font-size: 1.13rem;
+  color: var(--gold);
+  font-weight: 650;
+}
+[data-price=""] .wish-price { font-size: .92rem; color: var(--muted); font-weight: 500; }
+.wish-links { margin-top: .65rem; }
+.wish-links a, .wishlist-footer a { padding-block: .6rem; color: var(--gold); text-decoration: underline; text-underline-offset: .25em; }
+.wish-links a::after, .wish-open .wish-price::after {
+  content: "";
+  width: 1em;
+  height: 1em;
+  background: currentColor;
+  mask: url("../images/external.svg") center / contain no-repeat;
+}
+.wish-links a::after { display: inline-block; vertical-align: middle; margin-left: .2rem; }
+.wish-open .wish-price::after { width: 1.35rem; height: 1.35rem; color: var(--ink); }
+.wish-copy, .copy-feedback {
+  position: absolute;
+  top: .8rem;
+  right: .8rem;
+  display: grid;
+  place-items: center;
+  background: var(--glass);
+  border: 1px solid var(--rim);
+  border-radius: 50%;
+  width: 2.75rem;
+  height: 2.75rem;
+}
+.copy-feedback {
+  right: 4rem;
+  width: auto;
+  max-width: calc(100% - 4.5rem);
+  font-size: .82rem;
+  padding-inline: .8rem;
+  border-radius: .75rem;
+  pointer-events: none;
+}
+.copy-feedback:empty { border: 0; background: none; }
+.wishlist-footer { margin-top: 2rem; }
+@media (hover: hover) {
+  .wish-open:hover { outline: 1px solid var(--gold); }
+  .wish-open:hover .wish-price::after, .wish-copy:hover { color: var(--gold); }
+  .wish-copy:hover { background: var(--night); border-color: currentColor; }
+  .wish-links a:hover, .wishlist-footer a:hover { color: var(--ink); }
+}
+@media (max-width: 77rem) {
+  .wishlist-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 39rem) {
+  .wishlist-grid { grid-template-columns: 1fr; }
+  .wish-image { max-height: 19rem; }
+}

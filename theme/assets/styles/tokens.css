@@ -16,6 +16,7 @@
   --gutter: clamp(1rem, 5vw, 5rem);
   --night: #07090d;
   --surface: #12151c;
+  --image-bed: radial-gradient(ellipse at center, #303949, #06070a 82%);
   --glass: #11141bc9;
   --shade: #070a122b;
   --line: #ffffff24;

@@ -41,6 +41,35 @@ class GenerationTests(ContentFixture, unittest.TestCase):
         self.assertNotIn('<script>alert(1)</script>', page)
         self.assertIn('https://example.org/book', page)
 
+    def test_wish_links_depend_on_number_of_options_and_never_wrap_copy(self):
+        item = self.wishlist['items'][0]
+        images = self.root / 'content/assets'
+        images.mkdir()
+        (images / 'book.webp').touch()
+        item['image'] = 'assets/book.webp'
+        links = item['links']
+        for size in (1, 2, 0):
+            with self.subTest(links=size):
+                item['links'] = links[:size]
+                self.write_list()
+                self.build_content()
+                page = self.page('personal/wishlists/mine.md')
+                card = page.split('<article class="wish-card"', 1)[1].split('</article>', 1)[0]
+                self.assertIn('id="book"', card)
+                self.assertIn('data-copy', card)
+                self.assertIn('src="/personal-blog/assets/book.webp"', card)
+                self.assertEqual(card.count('target="_blank" rel="noopener noreferrer"'), size)
+                self.assertEqual(card.count('<a '), size)
+                self.assertEqual('class="wish-open"' in card, size == 1)
+                if size == 1:
+                    link = card.split('<a ', 1)[1].split('</a>', 1)[0]
+                    self.assertIn('<img ', link)
+                    self.assertIn('Комментарий', link)
+                    self.assertNotIn('data-copy', link)
+                if size == 2:
+                    self.assertIn('Магазин', card)
+                    self.assertIn('Другой', card)
+
     def test_legacy_url_has_new_target(self):
         self.build_content()
         self.assertIn('/personal-blog/personal/wishlists/mine/', self.page('Старый wishlist.md'))
