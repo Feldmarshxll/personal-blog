@@ -4,7 +4,7 @@
 
 ## Вишлисты
 
-У supme файл [his.yml](../content/wishlists/his.yml), у Feldmarshxll — [mine.yml](../content/wishlists/mine.yml). Категории определяются в `categories`, желания — в `items`.
+У Feldmarshxll файл [his.yml](../content/wishlists/his.yml), у supme — [mine.yml](../content/wishlists/mine.yml). Категории определяются в `categories`, желания — в `items`. Добавьте или удалите запись в `items`, и при следующей сборке число желаний обновится на главной и в самом списке. В общий счётчик входят и позиции со статусом `received`.
 
 ```yaml
 - id: book-title

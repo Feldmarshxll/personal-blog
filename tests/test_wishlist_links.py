@@ -53,8 +53,8 @@ class CheckTests(unittest.TestCase):
         Path('content/wishlists').mkdir(parents=True)
         Path('zensical.toml').write_text(
             '[project]\nsite_url = "https://site.invalid/base/"\n', encoding='utf-8')
-        self.wishlist('his', 'supme', 'cube', 'Кубик', [('Синий', SHOP)])
-        self.wishlist('mine', 'Feldmarshxll', 'book', 'Книга <A>',
+        self.wishlist('his', 'Feldmarshxll', 'cube', 'Кубик', [('Синий', SHOP)])
+        self.wishlist('mine', 'supme', 'book', 'Книга <A>',
                       [('Том & 1', SHOP), ('Том 2', OTHER)])
         self.path = Path('summary.html')
         self.enterContext(patch('socket.create_connection', side_effect=AssertionError))
@@ -113,8 +113,8 @@ class CheckTests(unittest.TestCase):
                 self.assertEqual(summary, '')
 
     def test_no_product_links_is_a_quiet_run(self):
-        self.wishlist('his', 'supme', 'cube', 'Кубик', [])
-        self.wishlist('mine', 'Feldmarshxll', 'book', 'Книга', [])
+        self.wishlist('his', 'Feldmarshxll', 'cube', 'Кубик', [])
+        self.wishlist('mine', 'supme', 'book', 'Книга', [])
         self.path.write_text('old warning', encoding='utf-8')
         _, summary = self.check()
         self.assertEqual(summary, '')
@@ -251,7 +251,7 @@ class CheckTests(unittest.TestCase):
                     self.assertEqual(self.sleep.call_count, 1)
                     self.assertGreater(self.sleep.call_args.args[0], 0)
                     self.assertIn('503', log)
-                    for part in ('supme', 'Кубик', 'Синий', 'Feldmarshxll', 'Книга &lt;A&gt;',
+                    for part in ('Feldmarshxll · Кубик', 'Синий', 'supme · Книга &lt;A&gt;',
                                  'Том &amp; 1', str(first), str(second),
                                  'https://site.invalid/base/personal/wishlists/his/#cube',
                                  'https://site.invalid/base/personal/wishlists/mine/#book'):

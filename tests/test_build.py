@@ -76,6 +76,22 @@ class RealBuildTests(unittest.TestCase):
         self.assertEqual(check_links(site, '/personal-blog/',
                                      'https://feldmarshxll.github.io/personal-blog/'), [])
 
+    def test_counts_follow_wishlist_additions_and_removals(self):
+        items = self.fixture.wishlist['items']
+        site = self.root / '.build/site'
+
+        def check_count(expected):
+            self.fixture.write_list()
+            build(self.root)
+            for path in ('index.html', 'personal/index.html', 'personal/wishlists/mine/index.html'):
+                self.assertIn(f'>{expected}</', (site / path).read_text(encoding='utf-8'), path)
+
+        check_count('1 желание')
+        items.append(dict(items[0], id='second-book', title='Вторая книга'))
+        check_count('2 желания')
+        items.pop()
+        check_count('1 желание')
+
     def test_legacy_redirect_keeps_wish_anchor_and_works_without_scripts(self):
         build(self.root)
         html = unescape((self.root / '.build/site/Старый wishlist/index.html').read_text(encoding='utf-8'))
