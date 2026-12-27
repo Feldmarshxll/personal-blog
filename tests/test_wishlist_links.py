@@ -99,7 +99,7 @@ class CheckTests(unittest.TestCase):
         with patch.dict(os.environ, WISHLIST_SEND_REPORT='true'):
             _, report = self.check(reply(), reply(403, url=OTHER))
         self.assertIn('Уникальных адресов — 2', report)
-        self.assertIn('Ответили 2xx — 1', report)
+        self.assertIn('Без признаков проблемы — 1', report)
         self.assertIn('Повторные 404/410 — 0', report)
         self.assertIn('Не удалось проверить — 1', report)
         self.assertNotIn('store.invalid', report)
@@ -118,6 +118,93 @@ class CheckTests(unittest.TestCase):
             _, report = self.check(reply(429), reply(403, url=OTHER), expected=1)
         self.assertIn('Не удалось проверить — 2', report)
         self.assertIn('ни одного', report)
+
+    def test_product_notice_in_a_successful_page_needs_confirmation_and_names_only_its_link(self):
+        for html, reason in [
+            ('<h1>Продавец <span>удалил</span> этот&nbsp;товар</h1>', 'продавец удалил товар'),
+            ('<div>ТОВАР\u202fРАСПРОДАН!</div>', 'товар распродан'),
+            ('<p>Объявление <b>снято</b> с\nпубликации.</p>', 'объявление снято с публикации'),
+            ('<section>Товар закончился</section>', 'нет в наличии'),
+            ('<h1>Этот товар больше недоступен</h1>', 'нет в наличии'),
+            ('<style>' + ' ' * 70000 + '</style><h2>Товар распродан</h2>', 'товар распродан'),
+        ]:
+            with self.subTest(reason=reason):
+                self.sleep.reset_mock()
+                log, summary = self.check(reply(), reply(data=html, url=OTHER),
+                                          reply(data=html, url=OTHER))
+                self.sleep.assert_called_once_with(2)
+                self.assertIn('Обновить', log)
+                self.assertIn(reason, summary.lower())
+                self.assertIn('Том 2', summary)
+                self.assertNotIn('Том &amp; 1', summary)
+                self.assertNotIn('Кубик', summary)
+
+    def test_redirect_to_store_root_counts_once_across_both_lists(self):
+        root = 'https://www.store.invalid/?utm_source=offer'
+        with patch.dict(os.environ, WISHLIST_SEND_REPORT='true'):
+            log, summary = self.check(reply(302, location=root), reply(url=root),
+                                      reply(301, location=root), reply(url=root), reply(url=OTHER))
+        self.assertIn('главную', summary)
+        self.assertIn('Обновить ссылки — 1', summary)
+        self.assertIn('Повторные 404/410 — 0', summary)
+        self.assertIn('Кубик', summary)
+        self.assertIn('Том &amp; 1', summary)
+        self.assertNotIn('Том 2', summary)
+        self.assertNotIn('utm_source', log)
+
+    def test_intentional_homepage_and_regular_product_redirects_are_quiet(self):
+        self.wishlist('his', 'Feldmarshxll', 'car', 'Авто', [('Сайт', 'https://store.invalid')])
+        self.wishlist('mine', 'supme', 'book', 'Книга', [('Купить', OTHER)])
+        log, summary = self.check(reply(url='https://www.store.invalid/'),
+                                  reply(url='https://store.invalid/product/book/'))
+        self.assertEqual(summary, '')
+        self.sleep.assert_not_called()
+
+    def test_challenges_and_server_errors_take_priority_over_an_unavailable_product_or_root(self):
+        for response in [
+            reply(403, 'Товар распродан', url='https://store.invalid/'),
+            reply(429, 'Объявление снято с публикации'),
+            reply(503, 'Продавец удалил этот товар'),
+            reply(data='CAPTCHA Товар распродан', url='https://store.invalid/'),
+            reply(data='<title>Похоже, нет соединения</title>', url='https://store.invalid/'),
+        ]:
+            with self.subTest(status=response.status):
+                log, summary = self.check(response, reply(url=OTHER))
+                self.assertIn('Не удалось проверить', log)
+                self.assertEqual(summary, '')
+                self.sleep.assert_not_called()
+
+    def test_hidden_and_related_offers_or_faq_do_not_trigger_warnings(self):
+        for template in ['<script>{}</script>', '<style>{}</style>', '<template>{}</template>',
+                         '<div hidden><span>{}</span></div>', '<div aria-hidden="true">{}</div>',
+                         '<div style="display: none">{}</div>', '<aside>{}</aside>',
+                         '<section class="recommendations">{}</section>',
+                         '<div>Что делать, если {}?</div>']:
+            with self.subTest(template=template):
+                html = '<h1>Доступный товар</h1>' + template.format('Товар распродан')
+                _, summary = self.check(reply(data=html), reply(url=OTHER))
+                self.assertEqual(summary, '')
+                self.sleep.assert_not_called()
+
+    def test_unconfirmed_notice_is_not_reported_as_a_missing_product(self):
+        for next_reply in [reply(), reply(429), reply(data='Проверка CAPTCHA')]:
+            _, summary = self.check(reply(data='Товар распродан'), next_reply, reply(url=OTHER))
+            self.assertEqual(summary, '')
+
+    def test_manual_report_separates_blocked_offers_from_actionable_and_healthy_ones(self):
+        with patch.dict(os.environ, WISHLIST_SEND_REPORT='true'):
+            _, summary = self.check(reply(data='Продавец удалил этот товар'),
+                                    reply(data='Продавец удалил этот товар'), reply(403, url=OTHER))
+        self.assertIn('Обновить ссылки — 1', summary)
+        self.assertIn('Не удалось проверить — 1', summary)
+        self.assertIn('без признаков проблемы — 0', summary.lower())
+        confirmed, manual = summary.split('Проверить вручную')
+        self.assertIn('Кубик', confirmed)
+        self.assertNotIn('Кубик', manual)
+        self.assertNotIn('Том 2', confirmed)
+        self.assertIn('Том 2', manual)
+        self.assertIn('403', manual)
+        self.assertNotIn('store.invalid', summary)
 
     def test_redirect_to_store_with_www_is_followed(self):
         destination = 'https://www.store.invalid/item'

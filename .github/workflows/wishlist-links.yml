@@ -26,13 +26,17 @@ jobs:
       - uses: actions/setup-python@v7.0.0
         with:
           python-version-file: .python-version
+      - name: Подготовить Chromium и проверить распознавание страниц
+        run: |
+          python -m pip install -r requirements/links.txt
+          python -m playwright install --with-deps --only-shell chromium
+          python -m unittest discover -s tests/browser -p test_wishlist_browser.py -v
       - name: Проверить ссылки товаров
         timeout-minutes: 16
         env:
           WISHLIST_SEND_REPORT: ${{ github.event_name == 'workflow_dispatch' && inputs.send_report }}
         run: |
-          python -m pip install -c requirements/lock.txt PyYAML
-          python -m tools.check_wishlist_links check "$RUNNER_TEMP/wishlist-links.html"
+          python -m tools.check_wishlist_links check "$RUNNER_TEMP/wishlist-links.html" --browser headless
       - name: Отправить сводку в Telegram
         if: ${{ !cancelled() && steps.checkout.outcome == 'success' }}
         env:
@@ -41,6 +45,6 @@ jobs:
         run: |
           summary="$RUNNER_TEMP/wishlist-links.html"
           if [ ! -f "$summary" ]; then
-            echo 'Проверка ссылок вишлистов прервалась. См. журнал GitHub Actions.' > "$summary"
+            echo 'Проверка ссылок вишлистов прервалась. Подробности в журнале GitHub Actions.' > "$summary"
           fi
           /usr/bin/python3 -m tools.check_wishlist_links notify "$summary"

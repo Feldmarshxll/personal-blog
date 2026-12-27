@@ -3,16 +3,12 @@
 import argparse
 from contextlib import closing
 from html import escape
-from html.parser import HTMLParser
 import http.client
 import json
 import os
 from pathlib import Path
-import re
 import time
 from urllib import request
-from urllib.error import HTTPError, URLError
-from urllib.parse import urlsplit
 
 
 def product_links(wishlists, site_url):
@@ -32,133 +28,69 @@ def product_links(wishlists, site_url):
     return grouped
 
 
-class ChallengePage(HTMLParser):
-    """Collect page text without strings from scripts and stylesheets."""
-
-    def __init__(self):
-        super().__init__()
-        self.words = []
-        self.hidden = False
-        self.captcha_form = False
-
-    def handle_starttag(self, tag, attrs):
-        if tag in ('script', 'style'):
-            self.hidden = True
-        elif tag == 'form' and '/checkcaptcha' in (dict(attrs).get('action') or '').lower():
-            self.captcha_form = True
-
-    def handle_endtag(self, tag):
-        if tag in ('script', 'style'):
-            self.hidden = False
-
-    def handle_data(self, data):
-        if not self.hidden:
-            self.words.extend(data.lower().split())
-
-
-def challenge_reason(response):
-    path = urlsplit(response.geturl()).path.lower()
-    page = ChallengePage()
-    raw = response.read(65536)
-    try:
-        text = raw.decode(response.headers.get_content_charset('utf-8'), errors='replace')
-    except (LookupError, UnicodeError):
-        text = raw.decode('utf-8', errors='replace')
-    page.feed(text)
-    page.close()
-    text = ' '.join(page.words)
-    if ('captcha' in path or page.captcha_form
-            or re.search(r'\bcaptcha\b|капча|(?:вы|я) не робот|вы человек|verify you are human|are you a robot', text)):
-        return 'капча'
-    if re.search(r'access denied|checking your browser|just a moment|'
-                 r'доступ (?:к сайту )?(?:временно )?ограничен', text):
-        return 'блокировка'
-    return ''
-
-
-class ShopRedirects(request.HTTPRedirectHandler):
-    """Stay on the original shop, allowing its www alias and upgrades to HTTPS."""
-
-    def redirect_request(self, req, fp, code, msg, headers, newurl):
-        source = urlsplit(req.full_url)
-        target = urlsplit(newurl)
-        shop = source.hostname.removeprefix('www.')
-        if (target.scheme not in (source.scheme, 'https')
-                or target.username is not None
-                or target.port not in (None, 443 if target.scheme == 'https' else 80)
-                or target.hostname not in (shop, 'www.' + shop)):
-            raise HTTPError(req.full_url, code, 'Redirect declined', headers, fp)
-        return super().redirect_request(req, fp, code, msg, headers, newurl)
-
-
-def probe(opener, url):
-    try:
-        try:
-            response = opener.open(url, timeout=10)
-        except HTTPError as error:
-            response = error
-        with response:
-            status = response.status
-            if 300 <= status < 400:
-                return None, f'переадресация отклонена (HTTP {status})'
-            reason = challenge_reason(response)
-            if reason:
-                return None, f'{reason} (HTTP {status})'
-            if status in (401, 403, 429, 451):
-                return None, f'блокировка (HTTP {status})'
-            if status in (404, 410) or 200 <= status < 300:
-                return status, f'HTTP {status}'
-            return None, f'HTTP {status}'
-    except URLError as error:
-        return None, 'тайм-аут' if isinstance(error.reason, TimeoutError) else 'ошибка сети'
-    except TimeoutError:
-        return None, 'тайм-аут'
-    except (OSError, ValueError, http.client.HTTPException):
-        return None, 'ошибка сети или ответа магазина'
-
-
-def check():
+def check(browser=None):
     # The notification step must work even when Python setup or pip fails.
     import tomllib
     from .site_builder.wishlists import load_wishlists
+    from .wishlist_page import ShopRedirects, browser_probe, probe
 
     with Path('zensical.toml').open('rb') as config:
         site_url = tomllib.load(config)['project']['site_url']
     groups = product_links(load_wishlists(Path.cwd()), site_url)
+    if browser:
+        from playwright.sync_api import sync_playwright
+        with sync_playwright() as engine:
+            interactive = browser == 'visible'
+            with engine.chromium.launch(headless=not interactive) as chromium:
+                with chromium.new_context(locale='ru-RU', accept_downloads=False,
+                                          service_workers='block') as context:
+                    return check_groups(groups, lambda url: browser_probe(context, url, interactive=interactive))
     opener = request.build_opener(ShopRedirects(), request.ProxyHandler({}))
-    failed = missing = 0
-    alerts = []
+    return check_groups(groups, lambda url: probe(opener, url))
+
+
+def check_groups(groups, fetch):
+    failed = missing = outdated = 0
+    alerts, manual = [], []
     for url, items in groups.items():
         refs = ', '.join(ref for ref, _ in items)
         if len(items) > 1:
             print('Общая ссылка, сверить вручную —', refs)
-        status, reason = probe(opener, url)
-        if status in (404, 410):
+        state, reason = fetch(url)
+        if state not in ('ok', 'unknown'):
             time.sleep(2)
-            status, second = probe(opener, url)
-            reason += f', повторно {second}'
-            if status in (404, 410):
-                missing += 1
+            again, second = fetch(url)
+            if state == 'missing' or state != again:
+                reason += f', повторно {second}'
+            if state == again:
+                outdated += 1
+                missing += int(state == 'missing')
                 alerts.extend(f'{anchor} — {reason}' for _, anchor in items)
-        if status is None:
+                reason = f'Обновить ссылку — {reason}'
+            else:
+                state = 'ok' if again == 'ok' else 'unknown'
+        if state == 'unknown':
             failed += 1
+            manual.extend(f'{anchor} — {reason}' for _, anchor in items)
             reason = f'Не удалось проверить — {reason}'
-        print(refs, '—', reason)
+        print(refs, '—', reason, flush=True)
+
     total = len(groups)
-    print(f'Уникальных адресов {total}, пропавших {missing}, без результата {failed}.')
+    print(f'Уникальных адресов {total}, обновить {outdated}, без результата {failed}.')
     all_unknown = total > 0 and failed == total
     if all_unknown:
         alerts.append('Не удалось проверить ни одного адреса в вишлистах. '
                       'Причины указаны в журнале GitHub Actions.')
     elif alerts:
-        alerts.insert(0, 'Проверьте ссылки в вишлистах')
+        alerts.insert(0, '<b>Обновить ссылки</b>')
 
     if os.environ.get('WISHLIST_SEND_REPORT') == 'true':
         report = [
             '<b>Проверка ссылок вишлистов</b>',
             f'Уникальных адресов — {total}',
-            f'Ответили 2xx — {total - missing - failed}',
-            f'Повторные 404/410 — {missing}',
+            f'Без признаков проблемы — {total - outdated - failed}',
+            f'Обновить ссылки — {outdated}',
+            f'  Повторные 404/410 — {missing}',
             f'Не удалось проверить — {failed}',
         ]
         repo = os.environ.get('GITHUB_REPOSITORY')
@@ -167,6 +99,8 @@ def check():
             url = escape(f'https://github.com/{repo}/actions/runs/{run}')
             report.append(f'<a href="{url}">Журнал проверки</a>')
         alerts = report + alerts
+        if manual:
+            alerts.extend(['\n<b>Проверить вручную</b>', *manual])
     return int(all_unknown), '\n'.join(alerts)
 
 
@@ -204,11 +138,12 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('action', choices=['check', 'notify'])
     parser.add_argument('summary', type=Path)
+    parser.add_argument('--browser', choices=('headless', 'visible'))
     args = parser.parse_args(argv)
     if args.action == 'notify':
         return notify(args.summary)
     try:
-        code, message = check()
+        code, message = check(args.browser)
     except (ImportError, OSError, ValueError, TypeError, KeyError):
         # A YAML parser error can quote entire lines containing shop links.
         code, message = 1, 'Не удалось запустить проверку вишлистов. Проверьте данные и настройки.'
