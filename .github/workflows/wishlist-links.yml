@@ -4,6 +4,11 @@ on:
   schedule:
     - cron: '23 7 * * 1'
   workflow_dispatch:
+    inputs:
+      send_report:
+        description: Отправить отчёт в Telegram даже без ошибок
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -23,10 +28,12 @@ jobs:
           python-version-file: .python-version
       - name: Проверить ссылки товаров
         timeout-minutes: 16
+        env:
+          WISHLIST_SEND_REPORT: ${{ github.event_name == 'workflow_dispatch' && inputs.send_report }}
         run: |
           python -m pip install -c requirements/lock.txt PyYAML
           python -m tools.check_wishlist_links check "$RUNNER_TEMP/wishlist-links.html"
-      - name: Отправить предупреждение в Telegram
+      - name: Отправить сводку в Telegram
         if: ${{ !cancelled() && steps.checkout.outcome == 'success' }}
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}

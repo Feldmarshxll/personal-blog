@@ -144,13 +144,30 @@ def check():
             failed += 1
             reason = f'Не удалось проверить — {reason}'
         print(refs, '—', reason)
-    print(f'Уникальных адресов {len(groups)}, пропавших {missing}, без результата {failed}.')
-    if groups and failed == len(groups):
-        return 1, ('Не удалось проверить ни одного адреса в вишлистах. '
-                   'Причины указаны в журнале GitHub Actions.')
-    if alerts:
+    total = len(groups)
+    print(f'Уникальных адресов {total}, пропавших {missing}, без результата {failed}.')
+    all_unknown = total > 0 and failed == total
+    if all_unknown:
+        alerts.append('Не удалось проверить ни одного адреса в вишлистах. '
+                      'Причины указаны в журнале GitHub Actions.')
+    elif alerts:
         alerts.insert(0, 'Проверьте ссылки в вишлистах')
-    return 0, '\n'.join(alerts)
+
+    if os.environ.get('WISHLIST_SEND_REPORT') == 'true':
+        report = [
+            '<b>Проверка ссылок вишлистов</b>',
+            f'Уникальных адресов — {total}',
+            f'Ответили 2xx — {total - missing - failed}',
+            f'Повторные 404/410 — {missing}',
+            f'Не удалось проверить — {failed}',
+        ]
+        repo = os.environ.get('GITHUB_REPOSITORY')
+        run = os.environ.get('GITHUB_RUN_ID')
+        if repo and run:
+            url = escape(f'https://github.com/{repo}/actions/runs/{run}')
+            report.append(f'<a href="{url}">Журнал проверки</a>')
+        alerts = report + alerts
+    return int(all_unknown), '\n'.join(alerts)
 
 
 def notify(path):
@@ -162,6 +179,7 @@ def notify(path):
     try:
         message = path.read_text(encoding='utf-8')
         if not message:
+            print('Предупреждений нет. Отправка в Telegram пропущена.')
             return 0
         body = json.dumps({
             'chat_id': chat_id, 'text': message, 'parse_mode': 'HTML',
@@ -173,6 +191,7 @@ def notify(path):
                          {'Content-Type': 'application/json'})
             response = conn.getresponse()
             if response.status == 200 and json.loads(response.read()).get('ok') is True:
+                print('Telegram принял сообщение.')
                 return 0
     except Exception:
         # Even a malformed request exception may contain the bot token.

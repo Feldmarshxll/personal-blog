@@ -92,6 +92,33 @@ class CheckTests(unittest.TestCase):
         self.assertNotIn('Кубик', log)
         self.assertEqual(summary, '')
 
+    def test_optional_report_counts_unique_addresses_even_without_missing_products(self):
+        with patch.dict(os.environ, WISHLIST_SEND_REPORT='false'):
+            _, quiet = self.check(reply(), reply(403, url=OTHER))
+        self.assertEqual(quiet, '')
+        with patch.dict(os.environ, WISHLIST_SEND_REPORT='true'):
+            _, report = self.check(reply(), reply(403, url=OTHER))
+        self.assertIn('Уникальных адресов — 2', report)
+        self.assertIn('Ответили 2xx — 1', report)
+        self.assertIn('Повторные 404/410 — 0', report)
+        self.assertIn('Не удалось проверить — 1', report)
+        self.assertNotIn('store.invalid', report)
+
+    def test_report_includes_the_original_alert_once_and_links_to_the_run(self):
+        with patch.dict(os.environ, WISHLIST_SEND_REPORT='true',
+                        GITHUB_REPOSITORY='owner/site', GITHUB_RUN_ID='321'):
+            _, report = self.check(reply(404), reply(410), reply(url=OTHER))
+        self.assertIn('Повторные 404/410 — 1', report)
+        self.assertEqual(report.count('/his/#cube'), 1)
+        self.assertEqual(report.count('/mine/#book'), 1)
+        self.assertIn('https://github.com/owner/site/actions/runs/321', report)
+
+    def test_report_keeps_failure_status_if_all_stores_are_blocked(self):
+        with patch.dict(os.environ, WISHLIST_SEND_REPORT='true'):
+            _, report = self.check(reply(429), reply(403, url=OTHER), expected=1)
+        self.assertIn('Не удалось проверить — 2', report)
+        self.assertIn('ни одного', report)
+
     def test_redirect_to_store_with_www_is_followed(self):
         destination = 'https://www.store.invalid/item'
         _, summary = self.check(reply(302, location=destination), reply(url=destination),
@@ -296,6 +323,7 @@ class NotificationTests(unittest.TestCase):
         response.read.return_value = b'{"ok":true}'
         code, log = run_command('notify', str(self.path))
         self.assertEqual(code, 0)
+        self.assertIn('Telegram принял сообщение', log)
         self.assertEqual(self.connect.call_args.args[0], 'api.telegram.org')
         self.assertEqual(connection.request.call_count, 1)
         method, path, body = connection.request.call_args.args[:3]
@@ -318,6 +346,7 @@ class NotificationTests(unittest.TestCase):
                 code, log = run_command('notify', str(self.path))
                 self.assertEqual(code, 1)
                 self.assertIn('Telegram', log)
+                self.assertNotIn('Telegram принял сообщение', log)
                 self.assertNotRegex(log, r'fake-|telegram\.org|payload|private summary')
                 self.assertEqual(self.connect.return_value.request.call_count, 1)
 
