@@ -59,6 +59,23 @@ class RealBuildTests(unittest.TestCase):
         shutil.copytree(repository / 'theme', self.root / 'theme')
         shutil.copyfile(repository / 'zensical.toml', self.root / 'zensical.toml')
 
+    def test_empty_sections_hidden_and_whole_owners_are_links(self):
+        resume = self.root / 'content/pages/resume.md'
+        resume.write_text('---\ntitle: Резюме\ndraft: true\n---\n\nПозже.', encoding='utf-8')
+        self.fixture.write_article('later', date=date(2099, 1, 1))
+        build(self.root)
+        site = self.root / '.build/site'
+        self.assertFalse((site / 'blog').exists())
+        for path in ('index.html', 'personal/index.html', '404.html', 'sitemap.xml',
+                     'personal/wishlists/mine/index.html'):
+            html = unescape((site / path).read_text(encoding='utf-8'))
+            self.assertNotIn('/personal-blog/blog/', html)
+            if path in ('index.html', 'personal/index.html'):
+                self.assertRegex(html, r'(?s)<a [^>]*href="/personal-blog/personal/wishlists/mine/"[^>]*>'
+                                       r'(?:(?!</a>).)*Мой список(?:(?!</a>).)*1 желание.*?</a>')
+        self.assertEqual(check_links(site, '/personal-blog/',
+                                     'https://feldmarshxll.github.io/personal-blog/'), [])
+
     def test_home_collections_appear_independently(self):
         projects = self.root / 'content/projects'
         projects.mkdir()
@@ -72,6 +89,13 @@ class RealBuildTests(unittest.TestCase):
                     encoding='utf-8')
                 build(self.root)
                 home = unescape((self.root / '.build/site/index.html').read_text(encoding='utf-8'))
+                site = self.root / '.build/site'
+                self.assertEqual((site / 'blog/articles/index.html').exists(), published)
+                self.assertTrue((site / 'blog/projects/index.html').is_file())
+                self.assertTrue((site / 'blog/resume/index.html').is_file())
+                self.assertFalse((site / 'blog/series/index.html').exists())
+                self.assertEqual(check_links(site, '/personal-blog/',
+                                             'https://feldmarshxll.github.io/personal-blog/'), [])
                 self.assertEqual('Последние статьи' in home, published)
                 self.assertEqual('Избранные проекты' in home, featured)
                 self.assertEqual(home.count('href="/personal-blog/blog/articles/note/"'), int(published))

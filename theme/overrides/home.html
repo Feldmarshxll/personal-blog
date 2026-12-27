@@ -23,33 +23,30 @@
 
 {% block content %}
 <section class="hero" aria-labelledby="hero-title">
-  <div class="hero-cosmos" data-black-hole>
-    <img class="black-hole-fallback" src="{{ (config.extra.base_path) | e }}assets/images/black-hole.svg" alt="" width="1200" height="1000" aria-hidden="true">
-    <canvas class="black-hole-canvas" aria-hidden="true" hidden></canvas>
-    <button class="animation-toggle" type="button" data-animation-toggle aria-pressed="false" hidden><span class="pause-symbol" aria-hidden="true"></span><span data-animation-label>Приостановить анимацию</span></button>
-  </div>
-  <div class="hero-content">
-    {% set name_parts = site_name | split(' & ') | list %}
-    <h1 id="hero-title">
-      {% if name_parts | length == 2 %}
-      <span>{{ name_parts[0] | e }}</span>
-      <span class="hero-second"><span class="hero-amp">&amp;</span> {{ name_parts[1] | e }}</span>
-      {% else %}
-      <span>{{ site_name | e }}</span>
-      {% endif %}
-    </h1>
-    <p class="hero-tagline">{{ site_tagline | e }}</p>
-    {% if site_data.intro %}<p class="hero-intro">{{ site_data.intro | e }}</p>{% endif %}
-    <div class="hero-actions">
-      <a class="button button-primary" href="{{ config.extra.base_path | e }}blog/articles/">Статьи</a>
-      <a class="button button-text" href="{{ config.extra.base_path | e }}blog/projects/">Проекты</a>
+  <div class="orbit-stage">
+    <div class="hero-cosmos" data-black-hole>
+      <img class="black-hole-fallback" src="{{ base | e }}assets/images/black-hole.svg" alt="" width="1200" height="1000">
+      <canvas class="black-hole-canvas" aria-hidden="true" hidden></canvas>
     </div>
   </div>
+  <h1 id="hero-title">Кому подарок?</h1>
+  <div class="owners">
+    {% for owner in site_data.wishlists %}
+      <a class="owner owner-{{ owner.id | e }}" href="{{ owner.url | e }}">
+        <span class="owner-title">{{ owner.title | e }}</span>
+        <span class="owner-count">{{ owner.count | e }}</span>
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M3 12h17m-7-7 7 7-7 7"/>
+        </svg>
+      </a>
+    {% endfor %}
+  </div>
 </section>
+{% if page.meta.latest_articles or page.meta.featured_projects %}
 <div class="home-sections">
   {{ collection('latest-title', 'Последние статьи', 'blog/articles/', 'Все статьи', page.meta.latest_articles) }}
   {{ collection('projects-title', 'Избранные проекты', 'blog/projects/', 'Все проекты', page.meta.featured_projects) }}
-  <a class="personal-callout" href="{{ config.extra.base_path | e }}personal/">Вишлисты</a>
 </div>
+{% endif %}
 {% endblock %}
-{% block scripts_extra %}<script src="{{ config.extra.base_path | e }}assets/scripts/black-hole.js" defer></script>{% endblock %}
+{% block scripts_extra %}<script src="{{ base | e }}assets/scripts/black-hole.js" defer></script>{% endblock %}

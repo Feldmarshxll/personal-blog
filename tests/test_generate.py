@@ -87,6 +87,7 @@ class GenerationTests(ContentFixture, unittest.TestCase):
         self.assertTrue((self.root / 'content/pages/resume.md').exists())
 
     def test_reserved_article_slug_keeps_previous_catalog(self):
+        self.write_article('existing')
         self.build_content()
         previous = self.page('blog/articles/index.md')
         self.write_article('collision', slug='index')

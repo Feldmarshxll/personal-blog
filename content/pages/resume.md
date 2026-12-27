@@ -1,5 +1,6 @@
 ---
 title: Резюме
+draft: true
 description: Резюме авторов сайта.
 ---
 

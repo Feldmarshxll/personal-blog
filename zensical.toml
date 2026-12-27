@@ -1,25 +1,10 @@
 [project]
-site_name = "Feldmarshxll & SuperciliosMe"
+site_name = "Вишлисты"
 site_url = "https://feldmarshxll.github.io/personal-blog/"
-site_description = "Записки, проекты и немного личного"
+site_description = "Подарки для supme и Feldmarshxll"
 docs_dir = ".build/docs"
 site_dir = ".build/site"
 use_directory_urls = true
-nav = [
-  { "Главная" = "index.md" },
-  { "Блог и портфолио" = [
-    { "Обзор" = "blog/index.md" },
-    { "Статьи" = "blog/articles/index.md" },
-    { "Серии" = "blog/series/index.md" },
-    { "Проекты" = "blog/projects/index.md" },
-    { "Резюме" = "blog/resume.md" },
-  ] },
-  { "Личное" = [
-    { "Обзор" = "personal/index.md" },
-    { "Мой wishlist" = "personal/wishlists/mine.md" },
-    { "Его wishlist" = "personal/wishlists/his.md" },
-  ] },
-]
 
 [project.theme]
 language = "ru"

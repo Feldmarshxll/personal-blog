@@ -12,8 +12,8 @@ import yaml
 
 from .catalog import decorate, summary
 from .content import load_articles, load_projects, load_series, load_site, load_wishlists, read_markdown
-from .markup import anchor, cards, empty, h, intro, taxonomy_links, wishlist_html
-from .validation import fail, inside
+from .markup import anchor, cards, h, intro, taxonomy_links, wishlist_html
+from .validation import boolean, fail, inside
 
 
 def settings(root):
@@ -77,31 +77,51 @@ def _runtime_config(root, project, site):
     return yaml.safe_dump(config, allow_unicode=True, sort_keys=False)
 
 
+def _count_label(count):
+    if 11 <= count % 100 <= 14:
+        noun = 'желаний'
+    elif count % 10 == 1:
+        noun = 'желание'
+    elif 2 <= count % 10 <= 4:
+        noun = 'желания'
+    else:
+        noun = 'желаний'
+    return f'{count} {noun}'
+
+
 def _write_catalog(output, site, articles, projects, wishlists, series, base, resume):
     categories, groups, tags = decorate(articles, projects, site['categories'], series, base)
     featured = [summary(p) for p in projects if p['featured']]
-    _page(output, 'index.md', site['name'], '', template='home.html', site=site,
-          latest_articles=[summary(a) for a in articles[:3]], featured_projects=featured[:3],
-          description=site['tagline'])
-    overview = [dict(title=title, url=base + path) for title, path in (
-        ('Статьи', 'blog/articles/'), ('Серии', 'blog/series/'),
-        ('Проекты', 'blog/projects/'), ('Резюме', 'blog/resume/'))]
-    _page(output, 'blog/index.md', 'Блог и портфолио',
-          intro('Блог и портфолио') + cards(overview, ''))
-    _page(output, 'blog/articles/index.md', 'Статьи',
-          intro('Статьи') + taxonomy_links(categories) + cards(articles, 'Опубликованных статей пока нет.'))
+    public_groups = [g for g in groups if g['articles']]
+    categories = [c for c in categories if any(a['category'] == c['id'] for a in articles)]
+    sections = [('Статьи', 'articles', articles), ('Серии', 'series', public_groups),
+                ('Проекты', 'projects', projects), ('Резюме', 'resume', resume)]
+    site['sections'] = [dict(title=name, url=f'{base}blog/{slug}/')
+                        for name, slug, visible in sections if visible]
+    site['wishlists'] = [dict(id=w['id'], title=w['title'], count=_count_label(len(w['items'])),
+                              url=f'{base}personal/wishlists/{w["id"]}/') for w in wishlists]
+
+    for path in ('index.md', 'personal/index.md'):
+        _page(output, path, site['name'], '', template='home.html',
+              latest_articles=[summary(a) for a in articles[:3]], featured_projects=featured[:3],
+              description=site['tagline'])
+    if site['sections']:
+        _page(output, 'blog/index.md', 'Блог и портфолио',
+              intro('Блог и портфолио') + cards(site['sections'], ''))
+    if articles:
+        _page(output, 'blog/articles/index.md', 'Статьи',
+              intro('Статьи') + taxonomy_links(categories) + cards(articles, ''))
     for category in categories:
         related = [a for a in articles if a['category'] == category['id']]
         _page(output, f'blog/categories/{category["id"]}.md', category['title'],
-              intro(category['title']) + cards(related, 'В этой рубрике пока нет статей.'))
-    _page(output, 'blog/tags/index.md', 'Теги', intro('Теги')
-          + (taxonomy_links(tags) if tags else empty('Тегов пока нет.')))
+              intro(category['title']) + cards(related, ''))
+    if tags:
+        _page(output, 'blog/tags/index.md', 'Теги', intro('Теги') + taxonomy_links(tags))
     for tag in tags:
         _page(output, f'blog/tags/{tag["id"]}.md', tag['title'],
               intro(tag['title']) + cards(tag['articles'], ''))
-    public_groups = [g for g in groups if g['articles']]
-    _page(output, 'blog/series/index.md', 'Серии',
-          intro('Серии') + cards(public_groups, 'Опубликованных серий пока нет.'))
+    if public_groups:
+        _page(output, 'blog/series/index.md', 'Серии', intro('Серии') + cards(public_groups, ''))
     for group in public_groups:
         _page(output, f'blog/series/{group["id"]}.md', group['title'],
               intro(group['title'], group['description']) + cards(group['articles'], ''))
@@ -111,8 +131,8 @@ def _write_catalog(output, site, articles, projects, wishlists, series, base, re
         _page(output, f'blog/articles/{article["slug"]}.md', article['title'], article['body'],
               template='article.html', article=metadata, description=article['description'],
               draft=article['draft'], source=article['source'])
-    _page(output, 'blog/projects/index.md', 'Проекты',
-          intro('Проекты') + cards(projects, 'Опубликованных проектов пока нет.'))
+    if projects:
+        _page(output, 'blog/projects/index.md', 'Проекты', intro('Проекты') + cards(projects, ''))
     for project in projects:
         body = intro(project['title'], project['summary'])
         body += '<p class="card-meta">' + h(project['status']) + '</p>\n\n'
@@ -121,20 +141,20 @@ def _write_catalog(output, site, articles, projects, wishlists, series, base, re
         body += project['body']
         _page(output, f'blog/projects/{project["slug"]}.md', project['title'], body,
               description=project['summary'], source=project['source'])
-    meta, body = resume
-    resume_title = meta.get('title', 'Резюме')
-    _page(output, 'blog/resume.md', resume_title, intro(resume_title) + body,
-          description=meta.get('description', ''))
-    personal_cards = [dict(title=w['title'], url=f'{base}personal/wishlists/{w["id"]}/',
-                           label=f'Позиций в списке: {len(w["items"])}') for w in wishlists]
-    _page(output, 'personal/index.md', 'Личное',
-          intro('Вишлисты') + cards(personal_cards, 'Вишлистов пока нет.'))
+    if resume:
+        meta, body = resume
+        title = meta.get('title', 'Резюме')
+        _page(output, 'blog/resume.md', title, intro(title) + body,
+              description=meta.get('description', ''))
     for wishlist in wishlists:
         target = f'{base}personal/wishlists/{wishlist["id"]}/'
-        _page(output, f'personal/wishlists/{wishlist["id"]}.md', wishlist['title'], wishlist_html(wishlist, base))
+        _page(output, f'personal/wishlists/{wishlist["id"]}.md', wishlist['title'], wishlist_html(wishlist, base),
+              wishlist=wishlist['id'], description=wishlist['description'] or site['tagline'])
         if wishlist.get('legacy_path'):
+            if wishlist['legacy_path'].casefold() == 'blog':
+                fail(wishlist['source'], 'legacy_path: blog зарезервирован для блога')
             _page(output, wishlist['legacy_path'] + '.md', wishlist['title'],
-                  intro(wishlist['title'], 'Этот список теперь находится в разделе «Личное».')
+                  intro(wishlist['title'], 'У вишлиста новый адрес.')
                   + anchor('Открыть вишлист', target), template='redirect.html', redirect_url=target,
                   search={'exclude': True}, source=wishlist['source'])
 
@@ -146,7 +166,10 @@ def generate(root, preview=False, today=None):
     site, wishlists = load_site(root), load_wishlists(root)
     articles = load_articles(root, today or date.today(), preview)
     projects, series = load_projects(root, preview), load_series(root)
-    resume = read_markdown(root / 'content/pages/resume.md')
+    resume_path = root / 'content/pages/resume.md'
+    resume = read_markdown(resume_path)
+    if boolean(resume[0].get('draft', False), resume_path, 'draft') and not preview:
+        resume = None
     pages = {}
     _write_catalog(pages, site, articles, projects, wishlists, series, base, resume)
     assets = _assets(root)

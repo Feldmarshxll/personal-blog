@@ -1,0 +1,32 @@
+@font-face {
+  font-family: Manrope;
+  src: url("../fonts/manrope-latin.woff2") format("woff2");
+  font-weight: 200 800;
+  font-display: swap;
+}
+@font-face {
+  font-family: Manrope;
+  src: url("../fonts/manrope-cyrillic.woff2") format("woff2");
+  font-weight: 200 800;
+  font-display: swap;
+  unicode-range: U+0400-052F, U+2116;
+}
+:root {
+  --font: Manrope, "Segoe UI", sans-serif;
+  --gutter: clamp(1rem, 5vw, 5rem);
+  --night: #07090d;
+  --surface: #12151c;
+  --glass: #11141bc9;
+  --shade: #070a122b;
+  --line: #ffffff24;
+  --rim: #ffffff4a;
+  --ink: #fbf8f2;
+  --muted: #b6bbc7;
+  --gold: #f5c995;
+  --ice: #b4d7f7;
+  --focus: #ffe2ac;
+  --warm-space: linear-gradient(110deg, #1d1714f5, #0d0e13f0);
+  --cool-space: linear-gradient(110deg, #111a28f5, #090e16ed);
+  --warm-rim: #b18f6d85;
+  --cool-rim: #84adcc88;
+}
