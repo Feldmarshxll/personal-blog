@@ -81,7 +81,8 @@ def _write_catalog(output, site, articles, projects, wishlists, series, base, re
     categories, groups, tags = decorate(articles, projects, site['categories'], series, base)
     featured = [summary(p) for p in projects if p['featured']]
     public_groups = [g for g in groups if g['articles']]
-    categories = [c for c in categories if any(a['category'] == c['id'] for a in articles)]
+    active_categories = {a['category'] for a in articles}
+    categories = [c for c in categories if c['id'] in active_categories]
     sections = [('Статьи', 'articles', articles), ('Серии', 'series', public_groups),
                 ('Проекты', 'projects', projects), ('Резюме', 'resume', resume)]
     site['sections'] = [dict(title=name, url=f'{base}blog/{slug}/')
@@ -95,24 +96,24 @@ def _write_catalog(output, site, articles, projects, wishlists, series, base, re
               description=site['tagline'])
     if site['sections']:
         _page(output, 'blog/index.md', 'Блог и портфолио',
-              intro('Блог и портфолио') + cards(site['sections'], ''))
+              intro('Блог и портфолио') + cards(site['sections']))
     if articles:
         _page(output, 'blog/articles/index.md', 'Статьи',
-              intro('Статьи') + taxonomy_links(categories) + cards(articles, ''))
+              intro('Статьи') + taxonomy_links(categories) + cards(articles))
     for category in categories:
         related = [a for a in articles if a['category'] == category['id']]
         _page(output, f'blog/categories/{category["id"]}.md', category['title'],
-              intro(category['title']) + cards(related, ''))
+              intro(category['title']) + cards(related))
     if tags:
         _page(output, 'blog/tags/index.md', 'Теги', intro('Теги') + taxonomy_links(tags))
     for tag in tags:
         _page(output, f'blog/tags/{tag["id"]}.md', tag['title'],
-              intro(tag['title']) + cards(tag['articles'], ''))
+              intro(tag['title']) + cards(tag['articles']))
     if public_groups:
-        _page(output, 'blog/series/index.md', 'Серии', intro('Серии') + cards(public_groups, ''))
+        _page(output, 'blog/series/index.md', 'Серии', intro('Серии') + cards(public_groups))
     for group in public_groups:
         _page(output, f'blog/series/{group["id"]}.md', group['title'],
-              intro(group['title'], group['description']) + cards(group['articles'], ''))
+              intro(group['title'], group['description']) + cards(group['articles']))
     for article in articles:
         metadata = dict(date_label=article['date_label'], category=article['category_info'],
                         tags=article['tag_info'], authors=article['authors'], series=article.get('series_info'))
@@ -120,7 +121,7 @@ def _write_catalog(output, site, articles, projects, wishlists, series, base, re
               template='article.html', article=metadata, description=article['description'],
               draft=article['draft'], source=article['source'])
     if projects:
-        _page(output, 'blog/projects/index.md', 'Проекты', intro('Проекты') + cards(projects, ''))
+        _page(output, 'blog/projects/index.md', 'Проекты', intro('Проекты') + cards(projects))
     for project in projects:
         body = intro(project['title'], project['summary'])
         body += '<p class="card-meta">' + h(project['status']) + '</p>\n\n'

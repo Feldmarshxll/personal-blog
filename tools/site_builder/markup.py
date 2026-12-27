@@ -16,16 +16,10 @@ def intro(title, description=''):
     return f'<header class="page-intro"><h1>{h(title)}</h1>{detail}</header>\n\n'
 
 
-def empty(message):
-    return f'<div class="empty-state"><p>{h(message)}</p></div>\n'
-
-
-def cards(entries, empty_message):
-    if not entries:
-        return empty(empty_message) if empty_message else ''
+def cards(entries):
     result = ['<div class="card-grid">']
     for entry in entries:
-        meta = entry.get('date_label', entry.get('label', ''))
+        meta = entry.get('date_label')
         result.append('<article class="content-card">')
         result.append(f'<h2>{anchor(entry["title"], entry["url"])}</h2>')
         if meta:
