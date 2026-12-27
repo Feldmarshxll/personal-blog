@@ -3,13 +3,13 @@
 import argparse
 from contextlib import closing
 from html import escape
+from html.parser import HTMLParser
 import http.client
 import json
 import os
 from pathlib import Path
 import re
 import time
-import tomllib
 from urllib import request
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlsplit
@@ -32,15 +32,40 @@ def product_links(wishlists, site_url):
     return grouped
 
 
+class ChallengePage(HTMLParser):
+    """Collect page text without strings from scripts and stylesheets."""
+
+    def __init__(self):
+        super().__init__()
+        self.words = []
+        self.hidden = False
+        self.captcha_form = False
+
+    def handle_starttag(self, tag, attrs):
+        if tag in ('script', 'style'):
+            self.hidden = True
+        elif tag == 'form' and '/checkcaptcha' in (dict(attrs).get('action') or '').lower():
+            self.captcha_form = True
+
+    def handle_endtag(self, tag):
+        if tag in ('script', 'style'):
+            self.hidden = False
+
+    def handle_data(self, data):
+        if not self.hidden:
+            self.words.extend(data.lower().split())
+
+
 def challenge_reason(response):
-    """Avoid treating captcha scripts on a normal product page as a challenge."""
     path = urlsplit(response.geturl()).path.lower()
-    page = response.read(65536).decode('utf-8', errors='ignore').lower()
-    heading = ' '.join(re.findall(r'<(?:title|h1)\b[^>]*>([^<]*)', page)) if '<' in page else page
-    if ('captcha' in path or '/checkcaptcha' in page or 'вы не робот' in page
-            or re.search(r'captcha|капча|вы человек|verify you are human', heading)):
+    page = ChallengePage()
+    page.feed(response.read(65536).decode('utf-8', errors='ignore'))
+    page.close()
+    text = ' '.join(page.words)
+    if ('captcha' in path or page.captcha_form
+            or re.search(r'\bcaptcha\b|капча|(?:вы|я) не робот|вы человек|verify you are human', text)):
         return 'капча'
-    if re.search(r'access denied|checking your browser|just a moment|доступ (?:временно )?ограничен', heading):
+    if re.search(r'access denied|checking your browser|just a moment|доступ (?:временно )?ограничен', text):
         return 'блокировка'
     return ''
 
@@ -87,7 +112,8 @@ def probe(opener, url):
 
 
 def check():
-    # Keep YAML and all site code out of the step that receives bot credentials.
+    # The notification step must work even when Python setup or pip fails.
+    import tomllib
     from .site_builder.wishlists import load_wishlists
 
     with Path('zensical.toml').open('rb') as config:

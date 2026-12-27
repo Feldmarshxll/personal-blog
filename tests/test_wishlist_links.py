@@ -173,6 +173,28 @@ class CheckTests(unittest.TestCase):
         self.assertNotIn('Кубик', summary)
         self.assertNotIn('Книга', summary)
 
+    def test_challenge_in_a_404_body_cancels_the_alert(self):
+        examples = [
+            ('<html><body>Доступ временно ограничен</body></html>', 'блокиров'),
+            ('<h1><span>Verify you are human</span></h1>', 'капч'),
+            ('<title>Ой!</title><button>Я&nbsp;не <span>робот</span></button>', 'капч'),
+            ('<div>Подтвердите, что <b>вы</b> \n не&nbsp;робот</div>', 'капч'),
+        ]
+        for page, reason in examples:
+            with self.subTest(page=page):
+                log, summary = self.check(reply(404), reply(404, page), reply(url=OTHER))
+                self.assertEqual(summary, '')
+                self.assertIn('Не удалось проверить', log)
+                self.assertIn(reason, log)
+
+    def test_captcha_words_in_scripts_and_styles_do_not_hide_a_working_page(self):
+        for code in ('<script>const text = "Подтвердите, что вы не робот"</script>',
+                     '<style>.hint::after { content: "Вы не робот" }</style>',
+                     '<script>const path = "/checkcaptcha"</script>'):
+            with self.subTest(code=code):
+                log, _ = self.check(reply(data=code + '<h1>Товар</h1>'), reply(url=OTHER))
+                self.assertNotIn('Не удалось проверить', log)
+
     def test_partial_outages_never_trigger_retries_or_notifications(self):
         examples = [
             (reply(403), 'блокиров'), (reply(429), '429'), (reply(503), '503'),
