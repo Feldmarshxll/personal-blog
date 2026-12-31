@@ -55,25 +55,26 @@
 <label class="wish-search"><span class="sr-only">Поиск по названию и комментарию</span><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/></svg><input type="search" placeholder="Поиск по списку" data-filter-search></label>
 <details open><summary>Фильтры</summary>
 <label>Категория<select data-filter-category><option value="">Все категории</option><option value="tech">Техника</option><option value="clothing">Одежда</option><option value="textbooks">Учебники</option><option value="goals">Цели</option></select></label>
+<label>Статус<select data-filter-status><option value="">Любой</option><option value="wanted">Хочу</option><option value="received">Подарено</option></select></label>
 <label>Валюта<select data-filter-currency><option value="">Все валюты</option><option value="RUB">RUB · ₽</option><option value="USD">USD · $</option></select></label>
 <label>Бюджет до<input data-filter-budget type="number" min="0" step="any" inputmode="decimal" placeholder="Любая сумма" aria-describedby="budget-note"></label>
 <p id="budget-note">Желания без цены останутся в списке.</p>
 </details><button type="button" data-filter-reset>Сбросить</button></form>
 <div class="wishlist-grid">
-<article class="wish-card" id="new-laptop" data-wish data-category="tech" data-status="wanted" data-currency="USD" data-price="1000">
+<article class="wish-card" id="new-laptop" data-wish data-category="tech" data-status="received" data-currency="USD" data-price="1000">
 <a class="wish-open" href="https://market.yandex.ru/cc/RHNQwS1" target="_blank" rel="noopener noreferrer" aria-label="Новый ноутбук — открыть в новой вкладке"><img class="wish-image" src="/personal-blog/assets/wishes/new-laptop.webp" alt="" loading="lazy" width="480" height="360">
 <div class="wish-info">
-<p class="wish-category">Техника</p>
+<p class="wish-category">Техника · Подарено</p>
 <h2>Новый ноутбук</h2>
 <p class="wish-description">Для работы, учебы и хобби.</p>
 <p class="wish-price">≈ 1 000 $</p>
 </div></a>
 <button type="button" class="wish-copy" data-copy hidden title="Скопировать ссылку" aria-label="Скопировать ссылку на желание «Новый ноутбук»"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7L12 5M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7L12 19"/></svg></button><span class="copy-feedback" role="status"></span>
 </article>
-<article class="wish-card" id="hyperx-headphones" data-wish data-category="tech" data-status="wanted" data-currency="RUB" data-price="8000">
+<article class="wish-card" id="hyperx-headphones" data-wish data-category="tech" data-status="received" data-currency="RUB" data-price="8000">
 <a class="wish-open" href="https://market.yandex.ru/cc/8NQy9J" target="_blank" rel="noopener noreferrer" aria-label="Наушники HyperX — открыть в новой вкладке"><img class="wish-image" src="/personal-blog/assets/wishes/hyperx-headphones.webp" alt="" loading="lazy" width="480" height="360">
 <div class="wish-info">
-<p class="wish-category">Техника</p>
+<p class="wish-category">Техника · Подарено</p>
 <h2>Наушники HyperX</h2>
 <p class="wish-description">Уже 2 раза дарил такие же - супер.</p>
 <p class="wish-price">≈ 8 000 ₽</p>
@@ -133,10 +134,10 @@
 </div>
 <button type="button" class="wish-copy" data-copy hidden title="Скопировать ссылку" aria-label="Скопировать ссылку на желание «Искусство программирования: 4А том»"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7L12 5M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7L12 19"/></svg></button><span class="copy-feedback" role="status"></span>
 </article>
-<article class="wish-card" id="grokking-algorithms-second-edition" data-wish data-category="textbooks" data-status="wanted" data-currency="RUB" data-price="1000">
+<article class="wish-card" id="grokking-algorithms-second-edition" data-wish data-category="textbooks" data-status="received" data-currency="RUB" data-price="1000">
 <a class="wish-open" href="https://ozon.ru/t/RpPm1D0" target="_blank" rel="noopener noreferrer" aria-label="Грокаем алгоритмы 2-е изд. — открыть в новой вкладке"><img class="wish-image" src="/personal-blog/assets/wishes/grokking-algorithms-second-edition.webp" alt="" loading="lazy" width="480" height="360">
 <div class="wish-info">
-<p class="wish-category">Учебники</p>
+<p class="wish-category">Учебники · Подарено</p>
 <h2>Грокаем алгоритмы 2-е изд.</h2>
 <p class="wish-description">По сути, я эту книгу уже знаю, но в коллекцию пойдет.</p>
 <p class="wish-price">≈ 1 000 ₽</p>
@@ -164,10 +165,10 @@
 </div>
 <button type="button" class="wish-copy" data-copy hidden title="Скопировать ссылку" aria-label="Скопировать ссылку на желание «Работа с нейронками»"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7L12 5M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7L12 19"/></svg></button><span class="copy-feedback" role="status"></span>
 </article>
-<article class="wish-card" id="dissertation" data-wish data-category="goals" data-status="wanted" data-currency="" data-price="">
+<article class="wish-card" id="dissertation" data-wish data-category="goals" data-status="received" data-currency="" data-price="">
 <img class="wish-image" src="/personal-blog/assets/wishes/dissertation.webp" alt="" loading="lazy" width="480" height="360">
 <div class="wish-info">
-<p class="wish-category">Цели</p>
+<p class="wish-category">Цели · Подарено</p>
 <h2>Диссертация</h2>
 <p class="wish-description">Создать первый рабочий прототип и поставить его на обучение.</p>
 <p class="wish-price">Цель</p>
@@ -184,10 +185,10 @@
 </div>
 <button type="button" class="wish-copy" data-copy hidden title="Скопировать ссылку" aria-label="Скопировать ссылку на желание «Квартира»"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7L12 5M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7L12 19"/></svg></button><span class="copy-feedback" role="status"></span>
 </article>
-<article class="wish-card" id="driving" data-wish data-category="goals" data-status="wanted" data-currency="" data-price="">
+<article class="wish-card" id="driving" data-wish data-category="goals" data-status="received" data-currency="" data-price="">
 <img class="wish-image" src="/personal-blog/assets/wishes/driving.webp" alt="" loading="lazy" width="480" height="360">
 <div class="wish-info">
-<p class="wish-category">Цели</p>
+<p class="wish-category">Цели · Подарено</p>
 <h2>Вождение</h2>
 <p class="wish-description">Получить наконец-таки права.</p>
 <p class="wish-price">Цель</p>
