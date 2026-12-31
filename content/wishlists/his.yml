@@ -23,8 +23,8 @@ items:
     kind: product
     links:
       - label: Портативная игровая консоль
-        url: https://market.yandex.ru/cc/TNCAC8j
-    price: 65000
+        url: https://www.dns-shop.ru/product/cd1eebd88866ed20/portativnaa-igrovaa-konsol-steam-deck-oled-512-gb/?utm_medium=organic&utm_source=google&utm_referrer=https%3A%2F%2Fwww.google.com%2F
+    price: 95000
     currency: RUB
     status: wanted
   - id: action-camera
@@ -35,8 +35,8 @@ items:
     kind: product
     links:
       - label: Экшн-камера
-        url: https://market.yandex.ru/cc/FDt1fdT
-    price: 30000
+        url: https://www.dns-shop.ru/product/3cc764196508d9cb/eksn-kamera-gopro-hero-13-black-edition/
+    price: 40000
     currency: RUB
     status: wanted
   - id: canon-eos-r7
@@ -47,8 +47,8 @@ items:
     kind: product
     links:
       - label: Canon EOS R7
-        url: https://market.yandex.ru/cc/9QbuuHl
-    price: 100000
+        url: https://www.dns-shop.ru/product/2b2f278519dded20/bezzerkalnyj-fotoapparat-canon-eos-r7-body-cernyj/
+    price: 120000
     currency: RUB
     status: wanted
   - id: logitech-steering-wheel
@@ -59,8 +59,8 @@ items:
     kind: product
     links:
       - label: Руль Logitech
-        url: https://market.yandex.ru/cc/Nqn2QpK
-    price: 32000
+        url: https://www.dns-shop.ru/product/eb2e3d72f3053332/rul-logitech-g923-cernyj/
+    price: 26000
     currency: RUB
     status: wanted
   - id: toy-car
@@ -71,7 +71,7 @@ items:
     kind: product
     links:
       - label: Машинка
-        url: https://market.yandex.ru/cc/8NQkja
+        url: https://modellisimo.ru/shop/gonochnie-avtomobili/ralli/139823-subaru-impreza-winner-rac-lombard-rally-mcrae-ringer-/
     price: 2800
     currency: RUB
     status: wanted
@@ -83,7 +83,7 @@ items:
     kind: product
     links:
       - label: Ночник
-        url: https://market.yandex.ru/cc/IYr1v4j
+        url: https://www.sima-land.ru/10472115/nochnik-s-markerom-dlya-zametok-pryamougolnik-17-5-15-9-5-cm-6-led-usb-svechenie-teploe-beloe/?t=1798709321835
     price: 400
     currency: RUB
     status: wanted
@@ -95,7 +95,7 @@ items:
     kind: product
     links:
       - label: Объектив Sigma 105 f/1.4
-        url: https://market.yandex.ru/cc/ITxuA3j
+        url: https://spb.electrogor.ru/objektivy/sony/obektiv-sigma-105mm-f-1-4-dg-hsm-art-sony-e.html
     price: 120000
     currency: RUB
     status: wanted
@@ -107,10 +107,10 @@ items:
     kind: product
     links:
       - label: Кубик антистресс с кнопками
-        url: https://market.yandex.ru/cc/7TEKpU
+        url: https://www.ozon.ru/category/kubik-antistress-s-knopkami/
     price: 300
     currency: RUB
-    status: wanted
+    status: received
   - id: infinity-cube
     image: assets/wishes/infinity-cube.webp
     title: Бесконечный куб
@@ -155,7 +155,7 @@ items:
     kind: product
     links:
       - label: Печь из Майнкрафт
-        url: https://market.yandex.ru/cc/Onv7C22
+        url: https://www.ozon.ru/product/myagkaya-igrushka-kubik-pech-maynkraft-minecraft-3813472106/question/019e8e77-f8d8-7ed9-8c15-b964978db2e8
     price: 1500
     currency: RUB
     status: wanted
@@ -167,7 +167,7 @@ items:
     kind: product
     links:
       - label: Кантриболл СССР
-        url: https://market.yandex.ru/cc/QJg2531
+        url: https://www.countryballsshop.ru/ussr
     price: 2000
     currency: RUB
     status: wanted
@@ -179,7 +179,7 @@ items:
     kind: product
     links:
       - label: Светильник-хрущевка
-        url: https://market.yandex.ru/cc/9U74Omw
+        url: https://www.ozon.ru/category/svetilnik-hrushchevka/
     price: 2800
     currency: RUB
     status: wanted
@@ -191,7 +191,7 @@ items:
     kind: product
     links:
       - label: Придверный коврик
-        url: https://market.yandex.ru/cc/8k96Tiv
+        url: https://www.ozon.ru/category/kovriki-pridvernye-31153/
     price: 600
     currency: RUB
     status: wanted
@@ -226,7 +226,7 @@ items:
     links:
       - label: Ozon
         url: https://ozon.ru/t/5qLP12B
-    status: wanted
+    status: received
   - id: baseball-cap
     image: assets/wishes/baseball-cap.webp
     title: Бейсболка

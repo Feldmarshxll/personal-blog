@@ -22,7 +22,7 @@ items:
         url: https://market.yandex.ru/cc/RHNQwS1
     price: 1000
     currency: USD
-    status: wanted
+    status: received
   - id: hyperx-headphones
     image: assets/wishes/hyperx-headphones.webp
     title: Наушники HyperX
@@ -34,7 +34,7 @@ items:
         url: https://market.yandex.ru/cc/8NQy9J
     price: 8000
     currency: RUB
-    status: wanted
+    status: received
   - id: bloom-century-hoodie
     image: assets/wishes/bloom-century-hoodie.webp
     title: Худи Bloom Century
@@ -114,7 +114,7 @@ items:
         url: https://ozon.ru/t/RpPm1D0
     price: 1000
     currency: RUB
-    status: wanted
+    status: received
   - id: thinking-fast-and-slow
     image: assets/wishes/thinking-fast-and-slow.webp
     title: Думай медленно... решай быстро
@@ -144,7 +144,7 @@ items:
     category: goals
     kind: goal
     links: []
-    status: wanted
+    status: received
   - id: apartment
     image: assets/wishes/apartment.webp
     title: Квартира
@@ -160,7 +160,7 @@ items:
     category: goals
     kind: goal
     links: []
-    status: wanted
+    status: received
 footer_links:
   - label: Лучший сайт с подарками - Вот он
     url: https://shop.pygen.ru/
